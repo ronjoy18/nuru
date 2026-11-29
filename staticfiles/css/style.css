@@ -417,7 +417,7 @@ button[type="submit"]:hover,
 7. FOOTER & SOCIAL MEDIA (FIXED COMPACT SIZING)
    ================================================================= */
 footer {
-  background-color: var(--main-bg-tone);
+  background-color: #F0EDE4;;
   color: var(--primary-bridal);
   padding: 40px 20px 20px;
   margin-top: 60px;
