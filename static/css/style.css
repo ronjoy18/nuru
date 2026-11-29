@@ -2,18 +2,18 @@
 1. COLOR PALETTE & GLOBAL RESET (CYPRUS & SAND THEME)
    ================================================================= */
 :root {
-  --main-bg-tone: #F0EDE4;       /* Sand warm neutral background / surface */
-  --main-bg-hover: #e3ded2;
-  --primary-bridal: #004741;    /* Cyprus dark teal for text, branding, and emphasis */
-  --primary-hover: #00332e;
-  --crimson-red: #004741;       /* Cyprus structural frames and borders */
+  --main-bg-tone: #004741;      /* Sand warm neutral background / surface */ 
+  --main-bg-hover: #004741;
+  --primary-bridal: #F0EDE4;  /**//* Cyprus dark teal for text, branding, and emphasis */
+  --primary-hover: #F0EDE4;      /**/
+  --crimson-red: #F0EDE4;       /* Cyprus structural frames and borders */
   --crimson-tint: rgba(0, 71, 65, 0.06);
-  --bg-main: #f7f5f0;           /* Soft warm background matching Sand */
-  --text-main: #1a2b28;
-  --text-muted: #526360;
-  --white: #ffffff;
-  --danger-red: #b51d29;
-  --success-green: #004741;
+  --bg-main: #004741;           /* Soft warm background matching Sand */
+  --text-main: #F0EDE4;
+  --text-muted: #F0EDE4;
+  --white: #004741;
+  --danger-red: #b51d29; 
+  --success-green: #F0EDE4;
   --border-radius: 8px;
   --box-shadow: 0 4px 14px rgba(0, 71, 65, 0.1);
 }
