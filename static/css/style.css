@@ -374,6 +374,7 @@ button[type="submit"]:hover,
 }
 
 .logout-icon {
+  font-weight: 2000;
   width: 18px;
   height: 18px;
   position: relative;
