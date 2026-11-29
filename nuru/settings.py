@@ -49,7 +49,9 @@ DEBUG = config('DJANGO_DEBUG', default=False, cast=bool)
 # Prevent cookies from being intercepted over plain HTTP
 #SESSION_COOKIE_SECURE = True
 #CSRF_COOKIE_SECURE = True
-ALLOWED_HOSTS = ['*'] #config('DJANGO_ALLOWED_HOSTS', cast=Csv())
+ALLOWED_HOSTS = ['*',
+                 'https://43k4f7qj-8000.eun1.devtunnels.ms'
+                 ] #config('DJANGO_ALLOWED_HOSTS', cast=Csv())
 # Mitigate XSS attacks by blocking JavaScript access to session tokens
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
