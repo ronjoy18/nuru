@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Authentication & Portal{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; gap: 20px;">
+  <div class="frame-card" style="max-width: 450px; width: 100%;">
+    <h2 class="frame-header" style="font-size: 1.5rem;">Welcome to Nuru Business</h2>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">Secure anti-theft cashflow and stock monitoring for your enterprise.</p>
+    <div style="display: flex; gap: 15px; justify-content: center;">
+      <button class="btn-primary" onclick="openPopup('loginPopup')">Sign In</button>
+      <button class="btn-primary" onclick="openPopup('registerPopup')" style="background-color: var(--white); border: 2px solid var(--primary-bridal);">Register Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1. SIGN IN POPUP -->
+<div id="loginPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h3>Sign In to Nuru</h3>
+      <button class="popup-close" onclick="closePopup('loginPopup')">&times;</button>
+    </div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="loginForm">
+        {% csrf_token %}
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Username or Email</label>
+          <input type="text" id="loginUsername" required placeholder="Enter username..." />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password..." />
+        </div>
+        <div style="margin-bottom: 15px; font-size: 0.85rem;">
+          <a href="javascript:void(0)" onclick="switchModal('loginPopup', 'forgotPopup')" style="color: var(--primary-bridal); font-weight: 600;">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 2. REGISTER POPUP -->
+<div id="registerPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h3>Create Nuru Account</h3>
+      <button class="popup-close" onclick="closePopup('registerPopup')">&times;</button>
+    </div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="registerForm">
+        {% csrf_token %}
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Username</label>
+          <input type="text" id="regUsername" required placeholder="Choose username..." />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Email Address</label>
+          <input type="email" id="regEmail" required placeholder="name@example.com" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Password</label>
+          <input type="password" id="regPassword" oninput="checkPasswordStrength(this.value)" required placeholder="Create secure password..." />
+          <ul id="passwordRequirements" style="font-size: 0.75rem; margin-top: 6px; padding-left: 18px; color: var(--text-muted);">
+            <li id="lengthCheck" style="color: red;">At least 8 characters</li>
+            <li id="upperCheck" style="color: red;">At least one uppercase letter (A-Z)</li>
+            <li id="numberCheck" style="color: red;">At least one number (0-9)</li>
+            <li id="specialCheck" style="color: red;">At least one special character (!@#$%^&*)</li>
+          </ul>
+        </div>
+        <div style="margin-bottom: 15px; display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem;">
+          <input type="checkbox" id="privacyCheckbox" required style="width: 18px; height: 18px; margin-top: 2px;" />
+          <label for="privacyCheckbox">I agree to the <a href="{% url 'privacy-policy' %}" target="_blank" style="color: var(--primary-bridal); font-weight: 600;">Privacy Policy</a> under Kenya DPA 2019.</label>
+        </div>
+        <button type="submit" id="regSubmitBtn" class="btn-primary" style="width: 100%; opacity: 0.6; cursor: not-allowed;" disabled>Register Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 3. FORGOT PASSWORD & OTP -->
+<div id="forgotPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h3>Password Recovery</h3>
+      <button class="popup-close" onclick="closePopup('forgotPopup')">&times;</button>
+    </div>
+    <div class="popup-body" style="text-align: left;">
+      <div id="otpRequestStep">
+        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--text-muted);">Enter your email to receive an OTP.</p>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Email Address</label>
+          <input type="email" id="recoveryEmail" required placeholder="Enter your email..." />
+        </div>
+        <button type="button" class="btn-primary" onclick="requestOTP()" style="width: 100%;">Send OTP</button>
+      </div>
+      <div id="otpVerifyStep" style="display: none;">
+        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--success-green); font-weight: 600;">OTP sent successfully!</p>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Enter 6-Digit OTP</label>
+          <input type="text" id="enteredOtp" maxlength="6" required placeholder="123456" />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">New Password</label>
+          <input type="password" id="newPassword" required placeholder="New secure password..." />
+        </div>
+        <button type="button" class="btn-primary" onclick="verifyOTPAndReset()" style="width: 100%;">Reset Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

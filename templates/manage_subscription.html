@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Subscription & Billing{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+  <!-- Subscription Banner -->
+  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal);">
+    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">Subscription & Plan Management</h2>
+    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Manage your active tier, review expiration terms, and download official PDF reports.</p>
+  </div>
+
+  <!-- Plan Details Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div class="frame-card">
+      <h3 class="frame-header">Current Active Tier</h3>
+      <p style="font-size: 1.1rem; font-weight: bold; color: var(--primary-bridal); margin-bottom: 10px;" id="currentPlanName">Loading plan...</p>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Status: <span id="currentPlanStatus" style="font-weight: 600;">Active</span></p>
+      <button class="btn-primary" onclick="alert('Redirecting to secure billing gateway...')">Upgrade to PRO Plan</button>
+    </div>
+
+    <div class="frame-card">
+      <h3 class="frame-header">Download Reports & Logs</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Export complete anti-theft logs, stock batches, and financial reconciliations as an official PDF document.</p>
+      <button class="btn-primary" onclick="downloadPDFReport()" style="background-color: var(--primary-bridal); color: var(--white);">Download PDF Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async function() {
+    try {
+      const res = await fetch('/api/bizz/v2/businesses/');
+      const data = await res.json();
+      if (data.length > 0) {
+        const biz = data[0];
+        document.getElementById('currentPlanName').innerText = biz.subscription_plan || '14-Day Free Trial';
+        document.getElementById('currentPlanStatus').innerText = biz.subscription_status || 'ACTIVE';
+      }
+    } catch (err) {
+      console.error("Error fetching subscription details:", err);
+    }
+  });
+
+  function downloadPDFReport() {
+    alert("Generating official Nuru Anti-Theft PDF transaction report...");
+    // Integration point for ReportLab or backend PDF generator endpoint
+  }
+</script>
+{% endblock %}

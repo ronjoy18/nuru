@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Owner Command Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <div>
+      <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0; border: none; padding: 0;">Owner Command Center</h2>
+      <p style="color: var(--text-main); font-size: 0.9rem; margin-top: 4px;">Monitor real-time cashflow, eliminate theft, and audit weekly profits.</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn-primary" onclick="openPopup('productPopup')">+ Add Product</button>
+      <button class="btn-primary" onclick="openPopup('batchPopup')" style="background-color: var(--primary-bridal); color: var(--white);">+ Dispatch New Stock</button>
+    </div>
+  </div>
+
+  <div class="frame-card">
+    <h3 class="frame-header">Financial Audits & Anti-Theft Alarms</h3>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
+            <th style="padding: 10px;">Product</th><th style="padding: 10px;">Capital Used</th><th style="padding: 10px;">Expected Rev</th><th style="padding: 10px;">Actual Cash</th><th style="padding: 10px;">Variance</th><th style="padding: 10px;">State</th>
+          </tr>
+        </thead>
+        <tbody id="financesTable"><tr><td colspan="6" style="padding: 15px; text-align: center;">Loading financial reports...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="frame-card">
+    <h3 class="frame-header">Stock Batches & Weekly Accounting</h3>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
+            <th style="padding: 10px;">Product</th><th style="padding: 10px;">Incoming</th><th style="padding: 10px;">BP / SP</th><th style="padding: 10px;">Sold</th><th style="padding: 10px;">Profit</th><th style="padding: 10px;">Status</th><th style="padding: 10px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ownerBatchTable"><tr><td colspan="7" style="padding: 15px; text-align: center;">Loading stock batches...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modals for Owner -->
+<div id="productPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header"><h3>Add Product</h3><button class="popup-close" onclick="closePopup('productPopup')">&times;</button></div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="productForm">
+        <div style="margin-bottom: 12px;"><label>Business ID</label><input type="text" id="prodBusinessId" required /></div>
+        <div style="margin-bottom: 12px;"><label>Product Name</label><input type="text" id="prodName" required /></div>
+        <div style="margin-bottom: 15px;"><label>Unit</label><select id="prodUnit"><option value="KG">KG</option><option value="LITERS">Liters</option><option value="PCS">Pieces</option></select></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Save Product</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

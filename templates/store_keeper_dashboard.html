@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Storekeeper Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+  <!-- Welcome Banner -->
+  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal);">
+    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">Storekeeper Inventory Control</h2>
+    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Monitor warehouse intake, inspect batch arrivals, and manage stock logs.</p>
+  </div>
+
+  <!-- Warehouse Stock Table -->
+  <div class="frame-card">
+    <h3 class="frame-header">Warehouse Incoming Shipments</h3>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
+            <th style="padding: 10px;">Product Name</th>
+            <th style="padding: 10px;">Dispatched Qty</th>
+            <th style="padding: 10px;">Confirmed Qty</th>
+            <th style="padding: 10px;">Status</th>
+            <th style="padding: 10px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="storekeeperTable">
+          <tr><td colspan="5" style="padding: 15px; text-align: center;">Loading store shipments...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async function() {
+    try {
+      const res = await fetch('/api/bizz/v2/batches/');
+      const batches = await res.json();
+      const tbody = document.getElementById('storekeeperTable');
+      tbody.innerHTML = '';
+      if (batches.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center;">No shipments recorded.</td></tr>';
+        return;
+      }
+      batches.forEach(b => {
+        tbody.innerHTML += `
+          <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 10px; font-weight: 600;">${b.product_name}</td>
+            <td style="padding: 10px;"><span class="readonly-field" style="padding: 4px 8px; width: auto;">${b.owner_incoming_qty} ${b.unit}</span></td>
+            <td style="padding: 10px;">${b.staff_confirmed_qty !== null ? b.staff_confirmed_qty + ' ' + b.unit : 'Pending'}</td>
+            <td style="padding: 10px;"><b>${b.status}</b></td>
+            <td style="padding: 10px;">${b.status === 'PENDING' ? 'Awaiting verification' : 'Verified'}</td>
+          </tr>
+        `;
+      });
+    } catch (e) {
+      console.error("Error loading storekeeper data", e);
+    }
+  });
+</script>
+{% endblock %}

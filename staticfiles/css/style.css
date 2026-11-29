@@ -1,0 +1,482 @@
+/* =================================================================
+   1. COLOR PALETTE & GLOBAL RESET (SKIN TONE MAIN)
+   ================================================================= */
+:root {
+  --main-bg-tone: #FD843;       /* Primary dominant skin tone */
+  --main-bg-hover: #FD843;
+  --primary-bridal: #FF9FA;    /* Text, branding, and emphasis */
+  --primary-hover: #FF9FA;
+  --crimson-red: #DC143C;       /* Structural frames and alerts */
+  --crimson-tint: rgba(220, 20, 60, 0.08);
+  --bg-main: #fcf8f6;           /* Soft warm background */
+  --text-main: #2b2b2b;
+  --text-muted: #6b6b6b;
+  --white: #ffffff;
+  --danger-red: #b51d29;
+  --success-green: #2e7d32;
+  --border-radius: 8px;
+  --box-shadow: 0 4px 14px rgba(116, 26, 47, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+/* =================================================================
+   2. FRAMES, CONTAINERS & READ-ONLY FIELDS
+   ================================================================= */
+.frame-card,
+.dashboard-frame,
+.table-frame {
+  background-color: var(--white);
+  border: 2px solid var(--crimson-red);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: var(--box-shadow);
+  margin-bottom: 20px;
+}
+
+.frame-header {
+  border-bottom: 1.5px solid var(--crimson-red);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  color: var(--primary-bridal);
+  font-weight: 700;
+}
+
+/* Standard Editable Form Inputs */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #d1b5a5;
+  border-radius: var(--border-radius);
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: var(--white);
+  transition: border-color 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary-bridal);
+}
+
+/* Locked / Read-Only Fields */
+input[readonly],
+textarea[readonly],
+select[disabled],
+input:disabled,
+.readonly-field {
+  background-color: var(--crimson-tint);
+  border: 1.5px solid var(--crimson-red);
+  color: var(--primary-bridal);
+  font-weight: 600;
+  cursor: not-allowed;
+  user-select: all;
+}
+
+.readonly-field {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: var(--border-radius);
+  width: 100%;
+}
+
+/* =================================================================
+   3. BUTTONS & INTERACTIVE ELEMENTS
+   ================================================================= */
+.btn-primary,
+button[type="submit"],
+.action-btn {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  border: 1.5px solid var(--primary-bridal);
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-primary:hover,
+button[type="submit"]:hover,
+.action-btn:hover {
+  background-color: var(--main-bg-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--box-shadow);
+}
+
+.btn-danger {
+  background-color: var(--danger-red);
+  color: var(--white);
+  border: none;
+  padding: 10px 20px;
+  font-weight: 600;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background-color: #941721;
+}
+
+/* =================================================================
+   4. SIDEBAR DROPDOWN MENU (REACTIVE & STYLED)
+   ================================================================= */
+.sidebar-menu {
+  position: fixed;
+  top: 0;
+  left: -300px;
+  width: 280px;
+  height: 100%;
+  background-color: var(--white);
+  border-right: 2px solid var(--crimson-red);
+  box-shadow: 5px 0 20px rgba(116, 26, 47, 0.2);
+  z-index: 1000;
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-menu.active {
+  left: 0;
+}
+
+.sidebar-header {
+  background-color: var(--main-bg-tone);
+  padding: 20px;
+  border-bottom: 2px solid var(--crimson-red);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-header h3 {
+  color: var(--primary-bridal);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.sidebar-close-btn {
+  background: var(--white);
+  border: 1px solid var(--primary-bridal);
+  color: var(--primary-bridal);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.sidebar-close-btn:hover {
+  background-color: var(--main-bg-tone);
+}
+
+.sidebar-links {
+  list-style: none;
+  padding: 15px 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.sidebar-links li {
+  margin: 4px 12px;
+}
+
+.sidebar-links li a,
+.sidebar-links li button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  color: var(--text-main);
+  background: transparent;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--border-radius);
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-links li a:hover,
+.sidebar-links li button:hover {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  transform: translateX(4px);
+}
+
+/* =================================================================
+   5. MESSAGES, ALERTS & POPUPS
+   ================================================================= */
+.alert-message {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  border: 1.5px solid var(--crimson-red);
+  border-left: 6px solid var(--primary-bridal);
+  padding: 12px 16px;
+  border-radius: var(--border-radius);
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.alert-message.alarm {
+  background-color: #fdecea;
+  color: #721c24;
+  border-color: var(--crimson-red);
+  border-left: 6px solid var(--crimson-red);
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(43, 43, 43, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.popup-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-card {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  width: 90%;
+  max-width: 500px;
+  padding: 24px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--crimson-red);
+  border-top: 6px solid var(--primary-bridal);
+  position: relative;
+  transform: translateY(-20px);
+  transition: transform 0.3s ease;
+}
+
+.popup-overlay.active .popup-card {
+  transform: translateY(0);
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid var(--crimson-red);
+  padding-bottom: 10px;
+}
+
+.popup-header h3 {
+  color: var(--primary-bridal);
+  font-size: 1.2rem;
+}
+
+.popup-close {
+  background: var(--white);
+  border: 1.5px solid var(--primary-bridal);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--primary-bridal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-body {
+  margin-bottom: 20px;
+  background-color: var(--white);
+  padding: 16px;
+  border-radius: var(--border-radius);
+  border: 1.5px solid var(--crimson-red);
+  color: var(--text-main);
+}
+
+.popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* =================================================================
+   6. UI ICONS
+   ================================================================= */
+.menu-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.menu-icon span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background-color: var(--primary-bridal);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.profile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--main-bg-tone);
+  border: 2px solid var(--crimson-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-bridal);
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.logout-icon {
+  width: 18px;
+  height: 18px;
+  position: relative;
+  border: 2px solid var(--danger-red);
+  border-right: none;
+  display: inline-block;
+}
+
+.logout-icon::before {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 4px;
+  border: solid var(--danger-red);
+  border-width: 0 2px 2px 0;
+  display: inline-block;
+  padding: 3px;
+  transform: rotate(-45deg);
+}
+
+.stats-icon {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 22px;
+  height: 20px;
+}
+
+.stats-icon .bar {
+  flex: 1;
+  background-color: var(--primary-bridal);
+  border-radius: 2px 2px 0 0;
+}
+
+.stats-icon .bar:nth-child(1) { height: 45%; }
+.stats-icon .bar:nth-child(2) { height: 100%; background-color: var(--crimson-red); }
+.stats-icon .bar:nth-child(3) { height: 70%; }
+
+/* =================================================================
+   7. FOOTER & SOCIAL MEDIA (FIXED COMPACT SIZING)
+   ================================================================= */
+footer {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  padding: 40px 20px 20px;
+  margin-top: 60px;
+  border-top: 3px solid var(--crimson-red);
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.social-icons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0;
+}
+
+.social-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background-color: var(--white);
+  color: var(--primary-bridal);
+  border: 2px solid var(--crimson-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.social-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: var(--primary-bridal);
+  display: block;
+}
+
+.social-icon:hover {
+  background-color: var(--primary-bridal);
+  transform: scale(1.1);
+}
+
+.social-icon:hover svg {
+  fill: var(--main-bg-tone);
+}
+
+.footer-bottom {
+  font-size: 0.85rem;
+  color: var(--primary-bridal);
+  border-top: 1px solid rgba(116, 26, 47, 0.2);
+  width: 100%;
+  padding-top: 15px;
+  margin-top: 10px;
+}

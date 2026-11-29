@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Central Command Hub{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Hero Section Styling (Office Desk & Cup Blend) */
+  .hero-section {
+    position: relative;
+    background: linear-gradient(135deg, rgba(116, 26, 47, 0.88), rgba(220, 20, 60, 0.78)), 
+                url("{% static 'images/office-desk.jpg' %}") center/cover no-repeat;
+    background-color: var(--primary-bridal);
+    border-radius: var(--border-radius);
+    padding: 60px 30px;
+    color: var(--white);
+    text-align: center;
+    box-shadow: var(--box-shadow);
+    border: 2px solid var(--main-bg-tone);
+    margin-bottom: 40px;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .hero-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; color: var(--main-bg-tone); }
+  .hero-subtitle { font-size: 1.1rem; line-height: 1.5; color: #fff; margin-bottom: 25px; opacity: 0.95; }
+  
+  .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 40px; }
+  .portal-card { background-color: var(--white); border: 2px solid var(--crimson-red); border-radius: var(--border-radius); padding: 24px; text-align: center; box-shadow: var(--box-shadow); }
+  
+  .app-explanation-box { background-color: var(--main-bg-tone); border: 2px solid var(--crimson-red); border-radius: var(--border-radius); padding: 30px; margin-bottom: 40px; color: var(--primary-bridal); box-shadow: var(--box-shadow); }
+  .app-explanation-box h3 { margin-bottom: 12px; font-size: 1.3rem; }
+  .app-explanation-box p { font-size: 0.95rem; line-height: 1.7; color: var(--text-main); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">Nuru Business Command Hub</h1>
+    <p class="hero-subtitle">Secure, real-time enterprise inventory monitoring and anti-theft cashflow control designed to maximize profitability wherever you are.</p>
+    {% if not user.is_authenticated %}
+      <a href="{% url 'auth-page' %}" class="btn-primary" style="background-color: var(--main-bg-tone); color: var(--primary-bridal);">Get Started & Sign In</a>
+    {% else %}
+      <a href="{% url 'dashboard' %}" class="btn-primary" style="background-color: var(--main-bg-tone); color: var(--primary-bridal);">Open Active Dashboard</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- PORTAL GRID -->
+<div class="portal-grid">
+  <div class="portal-card">
+    <h3 style="color: var(--primary-bridal); margin-bottom: 10px;">Stock & Batches</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Dispatch shipments and track daily losses.</p>
+    <a href="{% url 'dashboard' %}" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Manage Stock</a>
+  </div>
+  <div class="portal-card">
+    <h3 style="color: var(--primary-bridal); margin-bottom: 10px;">Audit & Finances</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Review weekly reconciliations and theft alarms.</p>
+    <a href="{% url 'dashboard' %}" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">View Reports</a>
+  </div>
+  <div class="portal-card">
+    <h3 style="color: var(--primary-bridal); margin-bottom: 10px;">Staff & Roles</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Control storekeeper and employee access rights.</p>
+    <a href="{% url 'dashboard' %}" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">Manage Staff</a>
+  </div>
+</div>
+
+<!-- APP EXPLANATION -->
+<div class="app-explanation-box">
+  <h3>About Nuru Business Management System</h3>
+  <p>
+    Nuru is engineered to deliver proper enterprise business management by strictly flagging internal worker fraud through double-verification stock workflows. 
+    By leveraging specialized management tools and upcoming machine learning analyzers, Nuru provides actionable tips to improve owner profitability. 
+    It replaces vulnerable paper-and-pen records with a secure digital transaction history that is instantly downloadable, fully transparent, and easily accessible from anywhere in the world—even when managing your business from the diaspora.
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SETTINGS POPUP MODAL (Hidden by default via CSS)             -->
+<!-- ============================================================ -->
+<div id="settingsPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h3>Business & Profile Settings</h3>
+      <button class="popup-close" onclick="closePopup('settingsPopup')">&times;</button>
+    </div>
+    <div class="popup-body" style="text-align: left;">
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.85rem; font-weight: 600;">Change Business Name</label>
+        <input type="text" id="settingBizzName" placeholder="Enter new shop name..." />
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.85rem; font-weight: 600;">Set Currency</label>
+        <select id="settingCurrency">
+          <option value="KES">KES (Kenyan Shilling - KSh)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="font-size: 0.85rem; font-weight: 600;">Update Profile Picture URL</label>
+        <input type="text" id="settingProfilePic" placeholder="Image URL..." />
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="action-btn" onclick="closePopup('settingsPopup')" style="background: #ddd; color: #333; border:none;">Cancel</button>
+        <button type="button" class="btn-primary" onclick="alert('Settings saved!'); closePopup('settingsPopup');">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Nuru Business App | Anti-Theft Stock & Cashflow Management{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Nuru Business App provides secure anti-theft cashflow monitoring, stock batch tracking, and profit auditing for businesses across Nairobi and Kenya.{% endblock %}">
+  <link rel="canonical" href="https://nurubussiness.com{{ request.path }}">
+  
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header style="background-color: var(--bg-main); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--crimson-red); box-shadow: var(--box-shadow); position: sticky; top: 0; z-index: 100;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <!-- Three-Dash Menu Trigger -->
+        <div class="menu-icon" onclick="toggleSidebar()" title="Toggle Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <a href="{% url 'home-page' %}" style="text-decoration: none; color: var(--primary-bridal); font-weight: 800; font-size: 1.2rem;">
+          NURU <span style="color: var(--crimson-red); font-size: 0.85rem; font-weight: 600;">ANTI-THEFT</span>
+        </a>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 18px;">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" title="Business Statistics" style="text-decoration: none;">
+            <div class="stats-icon"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          </a>
+          <div class="profile-icon" title="{{ user.username }}">{{ user.username|slice:":2"|upper }}</div>
+          <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary" style="padding: 6px 12px; font-size: 0.85rem;" title="Logout">
+              <i class="logout-icon"></i> Logout
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'auth-page' %}" class="btn-primary" style="padding: 6px 16px; font-size: 0.9rem;">Login / Register</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- GLOBAL SIDEBAR DRAWER MENU -->
+    <div id="sidebarMenu" class="sidebar-menu">
+      <div class="sidebar-header">
+        <h3 style="color: var(--primary-bridal); font-size: 1.15rem;">Nuru Menu</h3>
+        <button class="sidebar-close-btn" onclick="toggleSidebar()">&times;</button>
+      </div>
+      <ul class="sidebar-links">
+        <li><a href="{% url 'dashboard' %}"><span class="profile-icon" style="width:24px;height:24px;font-size:0.7rem;">👤</span> Profile & Account</a></li>
+        <li><a href="javascript:void(0)" onclick="openPopup('settingsPopup'); toggleSidebar();"><span style="font-size: 1.1rem;">⚙️</span> Business Settings & Currency</a></li>
+        <li><a href="{% url 'dashboard' %}"><span class="stats-icon" style="transform: scale(0.8);"></span> Business Statistics (ML)</a></li>
+        <li><a href="{% url 'dashboard' %}"><span style="font-size: 1.1rem;">📋</span> Stock & Transaction History</a></li>
+        <li><a href="{% url 'dashboard' %}"><span style="font-size: 1.1rem;">💡</span> Profit & Business Advice</a></li>
+        <li><a href="{% url 'manage-subscription' %}"><span style="font-size: 1.1rem;">💳</span> Manage Subscription</a></li> <!-- <-- Added -->
+        <li>
+          <form action="{% url 'logout' %}" method="post" style="width:100%; margin:0;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; width:100%; padding: 12px 16px; display:flex; align-items:center; gap:14px; font-weight:600; color:var(--danger-red); cursor:pointer; border-radius:var(--border-radius);">
+              <i class="logout-icon" style="border-color:var(--danger-red);"></i> Log Out
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+      <div style="max-width: 1200px; margin: 20px auto 0; width: 90%;">
+        {% for message in messages %}
+          <div class="alert-message {% if message.tags == 'error' or message.tags == 'danger' %}alarm{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main style="flex: 1; background-color: var( --main-bg-tone); max-width: 1200px; width: 92%; margin: 30px auto;">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-content">
+        <h3 style="color: var(--primary-bridal); font-size: 1.1rem;">Nuru Business Cashflow & Anti-Theft Management</h3>
+        <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin: 10px 0;">
+          <a href="{% url 'privacy-policy' %}" style="color: var(--primary-bridal); font-weight: 600; text-decoration: none;">Privacy & Data Policy</a>
+          <a href="{% url 'terms-of-use' %}" style="color: var(--primary-bridal); font-weight: 600; text-decoration: none;">Terms of Service</a>
+          <a href="{% url 'FAQ' %}" style="color: var(--primary-bridal); font-weight: 600; text-decoration: none;">FAQ</a>
+          <a href="{% url 'contact-us' %}" style="color: var(--primary-bridal); font-weight: 600; text-decoration: none;">Contact Support</a>
+        </div>
+        <div class="social-icons">
+          <a href="#" class="social-icon" title="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></a>
+          <a href="#" class="social-icon" title="Facebook"><svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>
+          <a href="#" class="social-icon" title="Twitter"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="#" class="social-icon" title="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+        </div>
+        <div class="footer-bottom">
+          <p style="margin: 0.25rem 0;">&copy; 2026 Nuru Business Solutions. Data isolation enforced under Kenya DPA 2019.</p>
+        </div>
+      </div>
+    </footer>
+    
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nuru Business | Employee Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+  <!-- Welcome Banner -->
+  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal);">
+    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">Employee Portal: Stock & Losses</h2>
+    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Confirm incoming stock arrivals and record daily inventory losses.</p>
+  </div>
+
+  <!-- Active Stock Batches Table / List -->
+  <div class="frame-card">
+    <h3 class="frame-header">Assigned Stock Batches (Pending / Active)</h3>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
+            <th style="padding: 10px;">Product</th>
+            <th style="padding: 10px;">Incoming Qty (Locked)</th>
+            <th style="padding: 10px;">Selling Price (Locked)</th>
+            <th style="padding: 10px;">Status</th>
+            <th style="padding: 10px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="employeeBatchTable">
+          <tr><td colspan="5" style="padding: 15px; text-align: center;">Loading stock batches...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Record Losses Form Section -->
+  <div class="frame-card">
+    <h3 class="frame-header">Log Daily Stock Loss / Rejects</h3>
+    <form id="lossLogForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; align-items: flex-end;">
+      {% csrf_token %}
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 600;">Select Batch</label>
+        <select id="lossBatchSelect" required>
+          <option value="">-- Choose active batch --</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 600;">Loss Quantity</label>
+        <input type="number" step="0.001" id="lossQuantity" required placeholder="e.g. 2.000" />
+      </div>
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 600;">Reason (Required)</label>
+        <input type="text" id="lossReason" required placeholder="e.g. crushed in transit" />
+      </div>
+      <button type="submit" class="btn-primary" style="height: 42px;">Submit Loss Log</button>
+    </form>
+  </div>
+</div>
+
+<!-- Stock Confirmation Popup Modal -->
+<div id="confirmPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h3>Confirm Arrived Quantity</h3>
+      <button class="popup-close" onclick="closePopup('confirmPopup')">&times;</button>
+    </div>
+    <div class="popup-body" style="text-align: left;">
+      <input type="hidden" id="confirmBatchId" />
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.85rem; font-weight: 600;">Owner Dispatched Quantity:</label>
+        <input type="text" id="modalOwnerQty" readonly />
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.85rem; font-weight: 600;">Confirm Physical Arrived Quantity:</label>
+        <input type="number" step="0.001" id="modalStaffQty" required placeholder="Enter exact count..." />
+      </div>
+      <button type="button" class="btn-primary" onclick="submitStockConfirmation()" style="width: 100%;">Verify & Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", fetchEmployeeData);
+
+  async function fetchEmployeeData() {
+    try {
+      const res = await fetch('/api/bizz/v2/batches/');
+      const batches = await res.json();
+      const tbody = document.getElementById('employeeBatchTable');
+      const select = document.getElementById('lossBatchSelect');
+      tbody.innerHTML = '';
+      select.innerHTML = '<option value="">-- Choose active batch --</option>';
+
+      if (batches.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center;">No stock batches assigned yet.</td></tr>';
+        return;
+      }
+
+      batches.forEach(b => {
+        tbody.innerHTML += `
+          <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 10px; font-weight: 600;">${b.product_name || 'Product'}</td>
+            <td style="padding: 10px;"><span class="readonly-field" style="padding: 4px 8px; width: auto;">${b.owner_incoming_qty} ${b.unit}</span></td>
+            <td style="padding: 10px;"><span class="readonly-field" style="padding: 4px 8px; width: auto;">${b.selling_price_per_unit}</span></td>
+            <td style="padding: 10px;"><b>${b.status}</b></td>
+            <td style="padding: 10px;">
+              ${b.staff_confirmed_qty === null ? `<button class="btn-primary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="openConfirmModal('${b.id}', '${b.owner_incoming_qty}')">Confirm Arrival</button>` : 'Confirmed'}
+            </td>
+          </tr>
+        `;
+        if (b.status !== 'CLOSED') {
+          select.innerHTML += `<option value="${b.id}">${b.product_name} (${b.owner_incoming_qty} ${b.unit})</option>`;
+        }
+      });
+    } catch (err) {
+      console.error("Error fetching batches:", err);
+    }
+  }
+
+  function openConfirmModal(id, qty) {
+    document.getElementById('confirmBatchId').value = id;
+    document.getElementById('modalOwnerQty').value = qty;
+    openPopup('confirmPopup');
+  }
+
+  async function submitStockConfirmation() {
+    const id = document.getElementById('confirmBatchId').value;
+    const staff_confirmed_qty = document.getElementById('modalStaffQty').value;
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    try {
+      const res = await fetch(`/api/bizz/v2/batches/${id}/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+        body: JSON.stringify({ staff_confirmed_qty })
+      });
+      if (res.ok) {
+        alert("Stock quantity confirmed successfully!");
+        closePopup('confirmPopup');
+        fetchEmployeeData();
+      } else {
+        const err = await res.json();
+        alert(JSON.stringify(err));
+      }
+    } catch (e) {
+      alert("Network error updating confirmation.");
+    }
+  }
+
+  document.getElementById('lossLogForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const batch = document.getElementById('lossBatchSelect').value;
+    const quantity = document.getElementById('lossQuantity').value;
+    const reason = document.getElementById('lossReason').value;
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    try {
+      const res = await fetch('/api/bizz/v2/logs/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+        body: JSON.stringify({ batch, log_type: 'REJECTS', quantity, reason })
+      });
+      if (res.ok) {
+        alert("Loss recorded successfully!");
+        this.reset();
+      } else {
+        const err = await res.json();
+        alert(JSON.stringify(err));
+      }
+    } catch (e) {
+      alert("Error recording loss.");
+    }
+  });
+
+  function openPopup(id) { document.getElementById(id).classList.add('active'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('active'); }
+</script>
+{% endblock %}
