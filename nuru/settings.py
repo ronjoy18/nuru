@@ -16,72 +16,48 @@ from decouple import config, Csv
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
-
-SESSION_COOKIE_AGE = 2592000  # 30 days
-SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-
-# Lock out after 5 consecutive failed attempts
-AXES_FAILURE_LIMIT = 5
-# Lockout duration in hours (cool-off period)
-AXES_COOLOFF_TIME = 2  # 2 hours
-# Track both username and client IP address combined
-AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
-# Reset counter automatically on successful login
-AXES_RESET_ON_SUCCESS = True
-AUTHENTICATION_BACKENDS = [
-    'axes.backends.AxesStandaloneBackend',
-    'django.contrib.auth.backends.ModelBackend',
-]
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 AUTH_USER_MODEL = "core.User"
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DJANGO_DEBUG', default=False, cast=bool)
-#SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-# Prevent cookies from being intercepted over plain HTTP
-#SESSION_COOKIE_SECURE = True
-#CSRF_COOKIE_SECURE = True
-ALLOWED_HOSTS = ['*',
-                 'https://43k4f7qj-8000.eun1.devtunnels.ms'
-                 ] #config('DJANGO_ALLOWED_HOSTS', cast=Csv())
-# Mitigate XSS attacks by blocking JavaScript access to session tokens
-SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = True
-# Enforce strict cross-site request handling
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#CSRF_COOKIE_SAMESITE = 'Lax'
 
-# HTTP Strict Transport Security (HSTS) - Tells browsers to only connect via HTTPS
-#SECURE_HSTS_SECONDS = 31536000  # 1 year
-#SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-#SECURE_HSTS_PRELOAD = True
+ALLOWED_HOSTS = [
+    '*',
+    'https://43k4f7qj-8000.eun1.devtunnels.ms'
+]
 
-# Prevent content sniffing and clickjacking
-#SECURE_CONTENT_TYPE_NOSNIFF = True
-#X_FRAME_OPTIONS = 'DENY'
-# Enforce HTTPS redirect
-#SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
-#BASE_DIR = Path(__file__).resolve().parent.parent
-#SECRET_KEY = "django-insecure-labcare-production-core-system-seed"
-#BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Application definition
 CSRF_TRUSTED_ORIGINS = [
     'https://43k4f7qj-8000.eun1.devtunnels.ms/',
     'http://localhost:8000',
     'http://127.0.0.1:8000',
-    ]
+]
+
 BASE_URL = "http://localhost:8000"
 REF_URL = 'https://43k4f7qj-8000.eun1.devtunnels.ms/' 
 
+# Session & Security
+SESSION_COOKIE_AGE = 2592000  # 30 days
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+
+# Django Axes Security Configuration
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 2  # 2 hours
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_RESET_ON_SUCCESS = True
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -95,7 +71,6 @@ INSTALLED_APPS = [
     "core.apps.CoreConfig",
 ]
 
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -105,10 +80,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     "axes.middleware.AxesMiddleware",
-
 ]
 
-TIME_ZONE = 'Africa/Nairobi'
 ROOT_URLCONF = 'nuru.urls'
 
 TEMPLATES = [
@@ -128,10 +101,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'nuru.wsgi.application'
 
-
 # Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -139,11 +109,7 @@ DATABASES = {
     }
 }
 
-
-# Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
-
-
+# REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
@@ -153,6 +119,7 @@ REST_FRAMEWORK = {
     ]
 }
 
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -168,27 +135,19 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
-# Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
-
+# Internationalization & Time Zone
 LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
+TIME_ZONE = 'Africa/Nairobi'
 USE_I18N = True
-
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
-
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -201,46 +160,32 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Email Configuration
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "mail.medrouterrands.com"
 EMAIL_PORT = 465
 EMAIL_USE_SSL = True
 EMAIL_USE_TLS = False
-EMAIL_HOST_USER = "ron@medrouterrands.com"        # <--- REQUIRED for external delivery
+EMAIL_HOST_USER = "ron@medrouterrands.com"
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = "Medroute Errands <ron@medrouterrands.com>"
 SERVER_EMAIL = "ron@medrouterrands.com"
 COMPANY_ALERT_EMAIL = "ron@medrouterrands.com"
 
-
-#payment and daraja endpoints
-#see https://medrouterrands.com
-
-
+# Payment and Daraja Endpoints
 MPESA_ENVIRONMENT = "sandbox"  # Change to 'production' for live payments
-MPESA_CONSUMER_KEY =config("MPESA_CONSUMER_KEY")
-MPESA_CONSUMER_SECRET =config("MPESA_CONSUMER_SECRET")
-MPESA_SHORTCODE = os.getenv("MPESA_SHORTCODE", "174379")  # Business ShortCode (Till or Paybill)
-MPESA_PASSKEY =config("MPESA_PASSKEY")
-MPESA_INITIATOR_PHONE = os.getenv("MPESA_INITIATOR_PHONE", "254793294189")  # Test phone for sandbox
+MPESA_CONSUMER_KEY = config("MPESA_CONSUMER_KEY")
+MPESA_CONSUMER_SECRET = config("MPESA_CONSUMER_SECRET")
+MPESA_SHORTCODE = os.getenv("MPESA_SHORTCODE", "174379")
+MPESA_PASSKEY = config("MPESA_PASSKEY")
+MPESA_INITIATOR_PHONE = os.getenv("MPESA_INITIATOR_PHONE", "254793294189")
 
 # Daraja URLs
 if MPESA_ENVIRONMENT == "production":
     MPESA_AUTH_URL = "https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials"
     MPESA_STK_URL = "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
-    MPESA_CALLBACK_BASE_URL = "https://medrouterrands.com"  # Must be a public HTTPS domain
+    MPESA_CALLBACK_BASE_URL = "https://medrouterrands.com"
 else:
     MPESA_AUTH_URL = "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials"
     MPESA_STK_URL = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
-    # For local testing, use ngrok or your Render staging link
     MPESA_CALLBACK_BASE_URL = "https://medrouterrands.com"
