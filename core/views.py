@@ -142,6 +142,8 @@ def dashboard_dispatcher(request):
         return render(request, 'employee_dashboard.html')
     if request.user.role == User.Role.STOREKEEPER:
         return render(request, 'store_keeper_dashboard.html')
+    if request.user.role == User.Role.ADMIN:
+        return render(request, 'internal_login.html')
     return redirect('home-page')
 
 

@@ -10,6 +10,7 @@ from phonenumber_field.modelfields import PhoneNumberField #this is already a fi
 
 class User(AbstractUser): # this user has basic validations and forms such as password, confirm, names, etc
     class Role(models.TextChoices): #the textchoice models offers freedom of selectiong users in this case
+        ADMIN = "ADMIN", _("Nuru system admin")
         OWNER = "OWNER", _("Business Owner")
         STOREKEEPER = "STOREKEEPER", _("Store Keeper")
         EMPLOYEE = "EMPLOYEE", _("Employee")# the _ is the get lazy as and the bracketed string is the display in the web
