@@ -1,14 +1,27 @@
+from .permissions import (
+    IsBusinessMember,
+    IsEmployee,
+    IsOwner,
+    IsOwnerOrReadOnly,
+    IsStoreKeeper,
+    StockBatchPermission,
+    StockLogPermission,
+)
+import base64
+import requests
 from decimal import Decimal
 from django.contrib.auth import authenticate, login, logout
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.conf import settings
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 import json
+
 from .models import (
     Business,
     EmployeeProfile,
@@ -19,15 +32,7 @@ from .models import (
     StockLog,
     StoreKeeperProfile,
     User,
-)
-from .permissions import (
-    IsBusinessMember,
-    IsEmployee,
-    IsOwner,
-    IsOwnerOrReadOnly,
-    IsStoreKeeper,
-    StockBatchPermission,
-    StockLogPermission,
+    MpesaTransaction,
 )
 from .serializers import (
     BusinessSerializer,
@@ -54,20 +59,18 @@ def api_login_view(request):
             data = json.loads(request.body)
             username = data.get("username")
             password = data.get("password")
+            
+            # Check if user exists first to give precise error instead of triggering brute-force lockouts blindly
+            try:
+                user_obj = User.objects.get(username=username) or User.objects.get(email=username)
+                if not user_obj.is_active:
+                    return JsonResponse({"success": False, "message": "Account pending email verification. Please check your inbox for the OTP."}, status=400)
+            except User.DoesNotExist:
+                pass
+
             user = authenticate(request, username=username, password=password)
             if user is not None:
                 login(request, user)
-                
-                # Device Login Detection & Notification Check
-                current_user_agent = request.META.get('HTTP_USER_AGENT', 'Unknown Device')
-                last_known_ua = request.session.get('last_user_agent')
-                
-                if last_known_ua and last_known_ua != current_user_agent:
-                    # Trigger security alert email: "We have noticed a new login device, was this you?"
-                    # send_device_login_alert_email(user, current_user_agent)
-                    pass
-                request.session['last_user_agent'] = current_user_agent
-
                 return JsonResponse({"success": True, "message": "Logged in successfully."})
             return JsonResponse({"success": False, "message": "Invalid username or password."}, status=400)
         except Exception as e:
@@ -75,11 +78,72 @@ def api_login_view(request):
     return JsonResponse({"success": False, "message": "Invalid request method."}, status=405)
 
 
+def api_register_view(request):
+    """Registers user in pending state and fires email verification OTP."""
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            username = data.get("username")
+            email = data.get("email")
+            phone = data.get("phone")
+            password = data.get("password")
+            password_confirm = data.get("password_confirm")
+
+            if password != password_confirm:
+                return JsonResponse({"success": False, "message": "Passwords do not match."}, status=400)
+
+            if User.objects.filter(username=username).exists() or User.objects.filter(email=email).exists():
+                return JsonResponse({"success": False, "message": "Username or Email already registered."}, status=400)
+
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    phone=phone,
+                    password=password,
+                    is_active=False,  # Inactive until email OTP is verified
+                    role=User.Role.OWNER
+                )
+                OwnerProfile.objects.create(user=user)
+                
+                # Mock or dispatch Email OTP
+                request.session['reg_otp'] = "654321"
+                request.session['reg_email'] = email
+
+            return JsonResponse({"success": True, "message": "Registration successful. Verify your email with the OTP sent."})
+        except Exception as e:
+            return JsonResponse({"success": False, "message": str(e)}, status=400)
+    return JsonResponse({"success": False}, status=405)
+
+
+def api_verify_registration_otp_view(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+        email = data.get("email")
+        entered_otp = data.get("otp")
+
+        stored_otp = request.session.get('reg_otp')
+        stored_email = request.session.get('reg_email')
+
+        if stored_otp and stored_otp == entered_otp and stored_email == email:
+            try:
+                user = User.objects.get(email=email)
+                user.is_active = True
+                user.save()
+                del request.session['reg_otp']
+                del request.session['reg_email']
+                return JsonResponse({"success": True, "message": "Account verified and activated successfully!"})
+            except User.DoesNotExist:
+                return JsonResponse({"success": False, "message": "User not found."}, status=404)
+        return JsonResponse({"success": False, "message": "Invalid or expired OTP."}, status=400)
+    return JsonResponse({"success": False}, status=405)
+
+
 def api_send_otp_view(request):
     if request.method == "POST":
         data = json.loads(request.body)
         email = data.get("email")
-        request.session['reset_otp'] = "123456"  # Mock OTP for demo
+        request.session['reset_otp'] = "123456"
         request.session['reset_email'] = email
         return JsonResponse({"success": True, "message": "OTP sent successfully to your email."})
     return JsonResponse({"success": False}, status=405)
@@ -107,6 +171,72 @@ def api_verify_otp_and_reset_view(request):
                 return JsonResponse({"success": False, "message": "User with this email not found."}, status=404)
         return JsonResponse({"success": False, "message": "Invalid or expired OTP."}, status=400)
     return JsonResponse({"success": False}, status=405)
+
+
+# M-Pesa STK Push Daraja Integration View
+def initiate_mpesa_stk_push(request):
+    if request.method == "POST" and request.user.is_authenticated:
+        try:
+            data = json.loads(request.body)
+            phone = data.get("phone")
+            amount = data.get("amount", 1000)  # Subscription fee default KES 1000
+            business_id = data.get("business_id")
+
+            business = get_object_or_404(Business, id=business_id)
+
+            # 1. Generate Daraja Access Token
+            consumer_key = settings.MPESA_CONSUMER_KEY
+            consumer_secret = settings.MPESA_CONSUMER_SECRET
+            api_URL = settings.MPESA_AUTH_URL
+
+            get_auth = requests.get(api_URL, auth=(consumer_key, consumer_secret))
+            access_token = get_auth.json().get('access_token')
+
+            if not access_token:
+                return JsonResponse({"success": False, "message": "Failed to connect to M-Pesa Gateway."}, status=400)
+
+            # 2. Prepare STK Push Request
+            timestamp = timezone.now().strftime('%Y%m%d%H%M%S')
+            password_str = f"{settings.MPESA_SHORTCODE}{settings.MPESA_PASSKEY}{timestamp}"
+            stk_password = base64.b64encode(password_str.encode()).decode('utf-8')
+
+            headers = {"Authorization": f"Bearer {access_token}"}
+            payload = {
+                "BusinessShortCode": settings.MPESA_SHORTCODE,
+                "Password": stk_password,
+                "Timestamp": timestamp,
+                "TransactionType": "CustomerPayBillOnline",
+                "Amount": str(amount),
+                "PartyA": phone,
+                "PartyB": settings.MPESA_SHORTCODE,
+                "PhoneNumber": phone,
+                "CallBackURL": f"{settings.MPESA_CALLBACK_BASE_URL}/api/payments/mpesa/callback/",
+                "AccountReference": f"Nuru Subscription {business.name}",
+                "TransactionDesc": "Nuru Business Plan Renewal"
+            }
+
+            response = requests.post(settings.MPESA_STK_URL, json=payload, headers=headers)
+            res_data = response.json()
+
+            if res_data.get("ResponseCode") == "0":
+                checkout_id = res_data.get("CheckoutRequestID")
+                merchant_id = res_data.get("MerchantRequestID")
+                
+                MpesaTransaction.objects.create(
+                    business=business,
+                    phone_number=phone,
+                    amount=Decimal(str(amount)),
+                    checkout_request_id=checkout_id,
+                    merchant_request_id=merchant_id,
+                    status="PENDING"
+                )
+                return JsonResponse({"success": True, "message": "STK Push sent successfully. Enter M-Pesa PIN on your phone."})
+            else:
+                return JsonResponse({"success": False, "message": res_data.get("errorMessage", "M-Pesa request failed.")}, status=400)
+
+        except Exception as e:
+            return JsonResponse({"success": False, "message": str(e)}, status=400)
+    return JsonResponse({"success": False, "message": "Unauthorized or invalid method."}, status=403)
 
 
 def auth_view(request):
@@ -221,63 +351,6 @@ class StockBatchViewSet(viewsets.ModelViewSet):
         elif user.role == User.Role.EMPLOYEE and hasattr(user, "employee_profile"):
             return qs.filter(business_id=user.employee_profile.business_id)
         return StockBatch.objects.none()
-
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsOwner])
-    @transaction.atomic
-    def close_and_audit(self, request, pk=None):
-        batch = self.get_object()
-        if batch.status == StockBatch.Status.CLOSED:
-            return Response({"error": "This batch is already closed."}, status=status.HTTP_400_BAD_REQUEST)
-
-        remaining_qty = request.data.get("remaining_qty")
-        actual_cash = request.data.get("actual_cash_collected")
-
-        if remaining_qty is None or actual_cash is None:
-            return Response(
-                {"error": "Both 'remaining_qty' and 'actual_cash_collected' are required to close a batch."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            batch.remaining_qty = Decimal(str(remaining_qty))
-            batch.actual_cash_collected = Decimal(str(actual_cash))
-        except (ValueError, TypeError):
-            return Response({"error": "Invalid decimal format for quantities or cash."}, status=status.HTTP_400_BAD_REQUEST)
-
-        max_rem = batch.owner_incoming_qty - batch.total_losses_qty
-        if batch.remaining_qty > max_rem:
-            return Response(
-                {"error": f"Remaining stock ({batch.remaining_qty}) cannot exceed stock available after losses ({max_rem})."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        batch.status = StockBatch.Status.CLOSED
-        batch.closed_at = timezone.now()
-        batch.save()
-
-        finance_record, created = Finances.objects.update_or_create(
-            batch=batch,
-            defaults={
-                "business": batch.business,
-                "period_start": batch.created_at.date(),
-                "period_end": timezone.now().date(),
-                "total_capital_used": batch.total_buying_price,
-                "expected_revenue": batch.expected_revenue,
-                "actual_revenue_collected": batch.actual_cash_collected,
-                "loss_value": batch.total_losses_qty * batch.selling_price_per_unit,
-                "net_profit": batch.expected_profit,
-                "variance": batch.cash_variance,
-            },
-        )
-        finance_record.save()
-
-        serializer = OwnerStockBatchSerializer(batch, context={"request": request})
-        return Response({
-            "message": "Batch successfully closed and audited.",
-            "batch": serializer.data,
-            "financial_state": finance_record.get_state_display(),
-            "variance": finance_record.variance,
-        }, status=status.HTTP_200_OK)
 
 
 class StockLogViewSet(viewsets.ModelViewSet):

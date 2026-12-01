@@ -5,47 +5,55 @@
 
 {% block content %}
 <div style="display: flex; flex-direction: column; gap: 24px;">
-  <!-- Subscription Banner -->
   <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal);">
-    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">Subscription & Plan Management</h2>
-    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Manage your active tier, review expiration terms, and download official PDF reports.</p>
+    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">M-Pesa Subscription Checkout</h2>
+    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Renew your active tier securely via Safaricom M-Pesa STK push.</p>
   </div>
 
-  <!-- Plan Details Grid -->
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
     <div class="frame-card">
-      <h3 class="frame-header">Current Active Tier</h3>
-      <p style="font-size: 1.1rem; font-weight: bold; color: var(--primary-bridal); margin-bottom: 10px;" id="currentPlanName">Loading plan...</p>
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Status: <span id="currentPlanStatus" style="font-weight: 600;">Active</span></p>
-      <button class="btn-primary" onclick="alert('Redirecting to secure billing gateway...')">Upgrade to PRO Plan</button>
-    </div>
-
-    <div class="frame-card">
-      <h3 class="frame-header">Download Reports & Logs</h3>
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Export complete anti-theft logs, stock batches, and financial reconciliations as an official PDF document.</p>
-      <button class="btn-primary" onclick="downloadPDFReport()" style="background-color: var(--primary-bridal); color: var(--white);">Download PDF Report</button>
+      <h3 class="frame-header">Pro Anti-Theft Tier (30 Days)</h3>
+      <p style="font-size: 1.2rem; font-weight: bold; color: var(--primary-bridal); margin-bottom: 10px;">KES 1,000 / month</p>
+      <form id="mpesaCheckoutForm" onsubmit="triggerMpesaCheckout(event)" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+        {% csrf_token %}
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600;">Business ID / Select Shop</label>
+          <input type="text" id="checkoutBusinessId" required placeholder="Enter your Business UUID..." />
+        </div>
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600;">M-Pesa Phone Number</label>
+          <input type="text" id="checkoutPhone" required placeholder="254712345678" />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 5px;">Pay via M-Pesa STK Push</button>
+      </form>
     </div>
   </div>
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", async function() {
+  async function triggerMpesaCheckout(e) {
+    e.preventDefault();
+    const business_id = document.getElementById('checkoutBusinessId').value.trim();
+    const phone = document.getElementById('checkoutPhone').value.trim();
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    alert("Initiating M-Pesa STK push... Please check your mobile phone for the prompt.");
+
     try {
-      const res = await fetch('/api/bizz/v2/businesses/');
+      const res = await fetch('/api/payments/mpesa/stk/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+        body: JSON.stringify({ business_id, phone, amount: 1000 })
+      });
       const data = await res.json();
-      if (data.length > 0) {
-        const biz = data[0];
-        document.getElementById('currentPlanName').innerText = biz.subscription_plan || '14-Day Free Trial';
-        document.getElementById('currentPlanStatus').innerText = biz.subscription_status || 'ACTIVE';
+      if (res.ok && data.success) {
+        alert(data.message);
+      } else {
+        alert(data.message || "M-Pesa payment request failed.");
       }
     } catch (err) {
-      console.error("Error fetching subscription details:", err);
+      alert("Network error connecting to payment gateway.");
     }
-  });
-
-  function downloadPDFReport() {
-    alert("Generating official Nuru Anti-Theft PDF transaction report...");
-    // Integration point for ReportLab or backend PDF generator endpoint
   }
 </script>
 {% endblock %}

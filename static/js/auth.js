@@ -1,36 +1,32 @@
-/**
- * Nuru Business Authentication Script (auth.js)
- * Handles Sign In, Real-time Password Strength Checking, Privacy Policy Validation, and OTP Recovery.
- */
-
 document.addEventListener("DOMContentLoaded", function () {
-  // 1. Login Form Event Listener
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', handleLogin);
   }
 
-  // 2. Password Strength & Privacy Check Listener
+  const registerForm = document.getElementById('registerForm');
+  if (registerForm) {
+    registerForm.addEventListener('submit', handleRegister);
+  }
+
   const regPasswordInput = document.getElementById('regPassword');
+  const regPasswordConfirm = document.getElementById('regPasswordConfirm');
   const privacyCheckbox = document.getElementById('privacyCheckbox');
 
   if (regPasswordInput) {
-    regPasswordInput.addEventListener('input', function (e) {
-      checkPasswordStrength(e.target.value);
-    });
+    regPasswordInput.addEventListener('input', checkValidationCriteria);
   }
-
+  if (regPasswordConfirm) {
+    regPasswordConfirm.addEventListener('input', checkValidationCriteria);
+  }
   if (privacyCheckbox) {
-    privacyCheckbox.addEventListener('change', function () {
-      if (regPasswordInput) {
-        checkPasswordStrength(regPasswordInput.value);
-      }
-    });
+    privacyCheckbox.addEventListener('change', checkValidationCriteria);
   }
 });
 
-// Real-Time Password Character Checker
-function checkPasswordStrength(password) {
+function checkValidationCriteria() {
+  const password = document.getElementById('regPassword').value;
+  const confirmPassword = document.getElementById('regPasswordConfirm').value;
   const lengthCheck = document.getElementById('lengthCheck');
   const upperCheck = document.getElementById('upperCheck');
   const numberCheck = document.getElementById('numberCheck');
@@ -44,6 +40,7 @@ function checkPasswordStrength(password) {
   const hasUpper = /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  const passwordsMatch = password === confirmPassword && password !== "";
 
   updateConditionUI(lengthCheck, hasLength);
   updateConditionUI(upperCheck, hasUpper);
@@ -52,7 +49,7 @@ function checkPasswordStrength(password) {
 
   const privacyAgreed = privacyCheckbox ? privacyCheckbox.checked : false;
 
-  if (hasLength && hasUpper && hasNumber && hasSpecial && privacyAgreed) {
+  if (hasLength && hasUpper && hasNumber && hasSpecial && passwordsMatch && privacyAgreed) {
     submitBtn.removeAttribute('disabled');
     submitBtn.style.opacity = '1';
     submitBtn.style.cursor = 'pointer';
@@ -74,54 +71,138 @@ function updateConditionUI(element, isValid) {
   }
 }
 
-// Handle Login Submission via AJAX
 async function handleLogin(e) {
   e.preventDefault();
   const username = document.getElementById('loginUsername').value.trim();
   const password = document.getElementById('loginPassword').value;
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-  const res = await apiRequest('/api/auth/login/', 'POST', { username, password });
-  if (res.ok && res.data.success) {
-    window.location.href = "/profile/dashboard/";
-  } else {
-    alert(res.data.message || "Invalid login credentials.");
+  try {
+    const response = await fetch('/api/auth/login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await response.json();
+    if (response.ok && data.success) {
+      window.location.href = "/profile/dashboard/";
+    } else {
+      alert(data.message || "Invalid login credentials or account inactive.");
+    }
+  } catch (err) {
+    alert("Network error connecting to authentication server.");
   }
 }
 
-// Forgot Password: Step 1 - Request OTP
+async function handleRegister(e) {
+  e.preventDefault();
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const password_confirm = document.getElementById('regPasswordConfirm').value;
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  if (password !== password_confirm) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/auth/register/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ username, email, phone, password, password_confirm })
+    });
+    const data = await response.json();
+    if (response.ok && data.success) {
+      alert("Registration initiated! Check your email for the activation OTP.");
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('regOtpVerifyForm').style.display = 'block';
+    } else {
+      alert(data.message || JSON.stringify(data));
+    }
+  } catch (err) {
+    alert("Network error processing registration.");
+  }
+}
+
+async function verifyRegistrationOTP(e) {
+  e.preventDefault();
+  const email = document.getElementById('regEmail').value.trim();
+  const otp = document.getElementById('regEnteredOtp').value.trim();
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  try {
+    const response = await fetch('/api/auth/verify-registration-otp/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ email, otp })
+    });
+    const data = await response.json();
+    if (response.ok && data.success) {
+      alert("Account successfully verified and activated! You can now log in.");
+      closePopup('registerPopup');
+      openPopup('loginPopup');
+    } else {
+      alert(data.message || "Invalid OTP verification code.");
+    }
+  } catch (err) {
+    alert("Error communicating with verification server.");
+  }
+}
+
 async function requestOTP() {
   const email = document.getElementById('recoveryEmail').value.trim();
   if (!email) {
     alert("Please enter your registered email address.");
     return;
   }
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-  const res = await apiRequest('/api/auth/send-otp/', 'POST', { email });
-  if (res.ok && res.data.success) {
-    document.getElementById('otpRequestStep').style.display = 'none';
-    document.getElementById('otpVerifyStep').style.display = 'block';
-  } else {
-    alert(res.data.message || "Failed to dispatch OTP.");
+  try {
+    const response = await fetch('/api/auth/send-otp/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ email })
+    });
+    const data = await response.json();
+    if (response.ok && data.success) {
+      document.getElementById('otpRequestStep').style.display = 'none';
+      document.getElementById('otpVerifyStep').style.display = 'block';
+    } else {
+      alert(data.message || "Failed to dispatch OTP.");
+    }
+  } catch (err) {
+    alert("Error sending OTP request.");
   }
 }
 
-// Forgot Password: Step 2 - Verify OTP & Reset Password
 async function verifyOTPAndReset() {
   const email = document.getElementById('recoveryEmail').value.trim();
   const otp = document.getElementById('enteredOtp').value.trim();
   const new_password = document.getElementById('newPassword').value;
+  const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-  if (!otp || !new_password) {
-    alert("Please fill in both the OTP and the new password.");
-    return;
-  }
-
-  const res = await apiRequest('/api/auth/reset-password/', 'POST', { email, otp, new_password });
-  if (res.ok && res.data.success) {
-    alert("Password successfully reset! You can now sign in.");
-    closePopup('forgotPopup');
-    openPopup('loginPopup');
-  } else {
-    alert(res.data.message || "Invalid OTP or password reset failed.");
+  try {
+    const response = await fetch('/api/auth/reset-password/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ email, otp, new_password })
+    });
+    const data = await response.json();
+    if (response.ok && data.success) {
+      alert("Password successfully reset! You can now sign in.");
+      closePopup('forgotPopup');
+      openPopup('loginPopup');
+    } else {
+      alert(data.message || "Invalid OTP or password reset failed.");
+    }
+  } catch (err) {
+    alert("Error resetting password.");
   }
 }
+
+function openPopup(id) { document.getElementById(id).classList.add('active'); }
+function closePopup(id) { document.getElementById(id).classList.remove('active'); }
+function switchModal(closeId, openId) { closePopup(closeId); openPopup(openId); }
