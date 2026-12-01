@@ -1,16 +1,8 @@
-from django.db.models import Q
-from .permissions import (
-    IsBusinessMember,
-    IsEmployee,
-    IsOwner,
-    IsOwnerOrReadOnly,
-    IsStoreKeeper,
-    StockBatchPermission,
-    StockLogPermission,
-)
 import base64
+import json
 import requests
 from decimal import Decimal
+from django.db.models import Q
 from django.contrib.auth import authenticate, login, logout
 from django.db import transaction
 from django.http import JsonResponse
@@ -21,7 +13,6 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
-import json
 
 from .models import (
     Business,
@@ -34,6 +25,15 @@ from .models import (
     StoreKeeperProfile,
     User,
     MpesaTransaction,
+)
+from .permissions import (
+    IsBusinessMember,
+    IsEmployee,
+    IsOwner,
+    IsOwnerOrReadOnly,
+    IsStoreKeeper,
+    StockBatchPermission,
+    StockLogPermission,
 )
 from .serializers import (
     BusinessSerializer,
@@ -60,38 +60,39 @@ def api_login_view(request):
             data = json.loads(request.body)
             username = data.get("username")
             password = data.get("password")
-            
-            # Safe lookup using Q objects
-            user_obj = User.objects.filter(Q(username=username) | Q(email=username)).first()
-            
-            if user_obj:
-                if not user_obj.is_active:
-                    return JsonResponse({
-                        "success": False, 
-                        "message": "Account pending email verification. Please check your inbox for the OTP."
-                    }, status=400)
-            else:
-                return JsonResponse({"success": False, "message": "User not found."}, status=400)
+            role = data.get("role", "OWNER")
 
+            user_obj = User.objects.filter(Q(username=username) | Q(email=username)).first()
+            if not user_obj:
+                return JsonResponse({"success": False, "message": "User account not found."}, status=400)
+
+            # Authenticate directly
             user = authenticate(request, username=user_obj.username, password=password)
             if user is not None:
+                if not user.is_active:
+                    return JsonResponse({"success": False, "message": "Account pending activation."}, status=400)
+                
                 login(request, user)
                 return JsonResponse({"success": True, "message": "Logged in successfully."})
             
-            return JsonResponse({"success": False, "message": "Invalid password."}, status=400)
+            return JsonResponse({"success": False, "message": "Invalid password or credentials."}, status=400)
         except Exception as e:
-            print(f"Login Error: {str(e)}")  # Debugging log in terminal
             return JsonResponse({"success": False, "message": str(e)}, status=400)
     return JsonResponse({"success": False, "message": "Invalid request method."}, status=405)
 
+
 def api_register_view(request):
-    """Registers user in pending state and fires email verification OTP."""
     if request.method == "POST":
         try:
             data = json.loads(request.body)
             username = data.get("username")
             email = data.get("email")
             phone = data.get("phone")
+            first_name = data.get("first_name", "")
+            last_name = data.get("last_name", "")
+            id_number = data.get("id_number", "")
+            date_birth = data.get("date_birth", None)
+            business_name = data.get("business_name", "")
             password = data.get("password")
             password_confirm = data.get("password_confirm")
 
@@ -106,13 +107,18 @@ def api_register_view(request):
                     username=username,
                     email=email,
                     phone=phone,
+                    first_name=first_name,
+                    last_name=last_name,
+                    id_number=id_number,
+                    date_birth=date_birth or None,
                     password=password,
-                    is_active=False,  # Inactive until email OTP is verified
+                    is_active=False,
                     role=User.Role.OWNER
                 )
-                OwnerProfile.objects.create(user=user)
+                owner_prof = OwnerProfile.objects.create(user=user)
+                if business_name:
+                    Business.objects.create(owner=owner_prof, name=business_name)
                 
-                # Mock or dispatch Email OTP
                 request.session['reg_otp'] = "654321"
                 request.session['reg_email'] = email
 
@@ -179,18 +185,15 @@ def api_verify_otp_and_reset_view(request):
     return JsonResponse({"success": False}, status=405)
 
 
-# M-Pesa STK Push Daraja Integration View
 def initiate_mpesa_stk_push(request):
     if request.method == "POST" and request.user.is_authenticated:
         try:
             data = json.loads(request.body)
             phone = data.get("phone")
-            amount = data.get("amount", 1000)  # Subscription fee default KES 1000
+            amount = data.get("amount", 1000)
             business_id = data.get("business_id")
 
             business = get_object_or_404(Business, id=business_id)
-
-            # 1. Generate Daraja Access Token
             consumer_key = settings.MPESA_CONSUMER_KEY
             consumer_secret = settings.MPESA_CONSUMER_SECRET
             api_URL = settings.MPESA_AUTH_URL
@@ -201,7 +204,6 @@ def initiate_mpesa_stk_push(request):
             if not access_token:
                 return JsonResponse({"success": False, "message": "Failed to connect to M-Pesa Gateway."}, status=400)
 
-            # 2. Prepare STK Push Request
             timestamp = timezone.now().strftime('%Y%m%d%H%M%S')
             password_str = f"{settings.MPESA_SHORTCODE}{settings.MPESA_PASSKEY}{timestamp}"
             stk_password = base64.b64encode(password_str.encode()).decode('utf-8')
@@ -225,24 +227,19 @@ def initiate_mpesa_stk_push(request):
             res_data = response.json()
 
             if res_data.get("ResponseCode") == "0":
-                checkout_id = res_data.get("CheckoutRequestID")
-                merchant_id = res_data.get("MerchantRequestID")
-                
                 MpesaTransaction.objects.create(
                     business=business,
                     phone_number=phone,
                     amount=Decimal(str(amount)),
-                    checkout_request_id=checkout_id,
-                    merchant_request_id=merchant_id,
+                    checkout_request_id=res_data.get("CheckoutRequestID"),
                     status="PENDING"
                 )
-                return JsonResponse({"success": True, "message": "STK Push sent successfully. Enter M-Pesa PIN on your phone."})
+                return JsonResponse({"success": True, "message": "STK Push sent successfully."})
             else:
                 return JsonResponse({"success": False, "message": res_data.get("errorMessage", "M-Pesa request failed.")}, status=400)
-
         except Exception as e:
             return JsonResponse({"success": False, "message": str(e)}, status=400)
-    return JsonResponse({"success": False, "message": "Unauthorized or invalid method."}, status=403)
+    return JsonResponse({"success": False, "message": "Unauthorized."}, status=403)
 
 
 def auth_view(request):
@@ -349,7 +346,7 @@ class StockBatchViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = StockBatch.objects.select_related("business", "product", "confirmed_by")
+        qs = StockBatch.objects.select_related("business", "product")
         if user.role == User.Role.OWNER and hasattr(user, "owner_profile"):
             return qs.filter(business__owner=user.owner_profile)
         elif user.role == User.Role.STOREKEEPER and hasattr(user, "storekeeper_profile"):
@@ -385,4 +382,3 @@ class FinancesViewSet(viewsets.ReadOnlyModelViewSet):
         if hasattr(user, "owner_profile"):
             return qs.filter(business__owner=user.owner_profile)
         return Finances.objects.none()
-    

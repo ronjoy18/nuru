@@ -23,7 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "full_name", "phone", "role", "created_at"]
+        fields = ["id", "username", "first_name", "last_name", "full_name", "phone", "id_number", "date_birth", "role", "created_at"]
         read_only_fields = ["id", "created_at"]
 
 
@@ -43,6 +43,7 @@ class StaffRegistrationMixin(serializers.Serializer):
     first_name = serializers.CharField(write_only=True, required=False, allow_blank=True)
     last_name = serializers.CharField(write_only=True, required=False, allow_blank=True)
     phone = serializers.CharField(write_only=True, required=False, allow_blank=True, allow_null=True)
+    id_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     def validate_username(self, value):
         if User.objects.filter(username=value).exists():
@@ -65,24 +66,24 @@ class StoreKeeperProfileSerializer(StaffRegistrationMixin, serializers.ModelSeri
         model = StoreKeeperProfile
         fields = [
             "id", "user", "business", "business_name", "hired_by", "is_active", "created_at",
-            "username", "password", "first_name", "last_name", "phone",
+            "username", "password", "first_name", "last_name", "phone", "id_number",
         ]
         read_only_fields = ["id", "user", "hired_by", "created_at"]
 
     @transaction.atomic
     def create(self, validated_data):
-        request = self.context["request"]
         user = User.objects.create_user(
             username=validated_data.pop("username"),
             password=validated_data.pop("password"),
             first_name=validated_data.pop("first_name", ""),
             last_name=validated_data.pop("last_name", ""),
             phone=validated_data.pop("phone", None) or None,
+            id_number=validated_data.pop("id_number", "") or "",
             role=User.Role.STOREKEEPER,
         )
         return StoreKeeperProfile.objects.create(
             user=user,
-            hired_by=request.user.owner_profile,
+            hired_by=self.context["request"].user.owner_profile,
             **validated_data,
         )
 
@@ -95,24 +96,24 @@ class EmployeeProfileSerializer(StaffRegistrationMixin, serializers.ModelSeriali
         model = EmployeeProfile
         fields = [
             "id", "user", "business", "business_name", "hired_by", "is_active", "created_at",
-            "username", "password", "first_name", "last_name", "phone",
+            "username", "password", "first_name", "last_name", "phone", "id_number",
         ]
         read_only_fields = ["id", "user", "hired_by", "created_at"]
 
     @transaction.atomic
     def create(self, validated_data):
-        request = self.context["request"]
         user = User.objects.create_user(
             username=validated_data.pop("username"),
             password=validated_data.pop("password"),
             first_name=validated_data.pop("first_name", ""),
             last_name=validated_data.pop("last_name", ""),
             phone=validated_data.pop("phone", None) or None,
+            id_number=validated_data.pop("id_number", "") or "",
             role=User.Role.EMPLOYEE,
         )
         return EmployeeProfile.objects.create(
             user=user,
-            hired_by=request.user.owner_profile,
+            hired_by=self.context["request"].user.owner_profile,
             **validated_data,
         )
 
@@ -131,13 +132,6 @@ class BusinessSerializer(serializers.ModelSerializer):
             "id", "owner", "owner_name", "subscription_plan", 
             "subscription_status", "subscription_expires_at", "is_active", "created_at"
         ]
-
-    def validate(self, attrs):
-        request = self.context["request"]
-        # Ensure one business can only be tied to one user (owner profile)
-        if Business.objects.filter(name=attrs.get("name"), owner=request.user.owner_profile).exists():
-            raise serializers.ValidationError("You already own a business with this name.")
-        return attrs
 
     def create(self, validated_data):
         request = self.context["request"]
@@ -185,7 +179,7 @@ class StaffStockBatchSerializer(serializers.ModelSerializer):
 class StockLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockLog
-        fields = ["id", "batch", "log_type", "quantity", "reason", "recorded_by", "created_at"]
+        fields = ["id", "batch", "log_type", "quantity", "reason", "discount", "recorded_by", "created_at"]
         read_only_fields = ["id", "recorded_by", "created_at"]
 
     def create(self, validated_data):
