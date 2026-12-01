@@ -101,6 +101,17 @@
           <label style="font-size: 0.85rem; font-weight: 600;">Confirm Password</label>
           <input type="password" id="regPasswordConfirm" required placeholder="Confirm password..." />
         </div>
+        <label class="custom-checkbox" for="agree-terms" style="margin-bottom: 1.25rem;">
+          <input type="checkbox" name="terms" id="agree-terms" required>
+          <span class="checkbox-box" aria-hidden="true">
+            <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1.5 5.5 4.5 8.5 10.5 1.5"></polyline>
+            </svg>
+          </span>
+          <span class="checkbox-label" style="font-size: 0.85rem;">
+            I accept the <a href="{% url 'terms-of-use' %}" target="_blank">Terms of Service</a> and <a href="{% url 'privacy-policy' %}" target="_blank">Privacy Policy</a>.
+          </span>
+        </label>v
         <button type="submit" id="regSubmitBtn" class="btn-primary" style="width: 100%;">Register & Send OTP</button>
       </form>
 

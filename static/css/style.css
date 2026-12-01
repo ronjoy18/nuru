@@ -613,3 +613,97 @@ footer {
   padding-top: 15px;
   margin-top: 10px;
 }
+
+/* Container Layout */
+.custom-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.95rem;
+  color: #334155; /* Slate-700 */
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+}
+
+/* Hide native input visually while keeping it accessible */
+.custom-checkbox input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The visual custom checkbox box */
+.checkbox-box {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem; /* Aligns neatly with standard text baselines */
+  border: 1.5px solid #cbd5e1; /* Slate-300 */
+  border-radius: 4px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease-in-out;
+}
+
+/* Checkmark SVG inside the box */
+.checkbox-box svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: #ffffff;
+  transform: scale(0);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hover state */
+.custom-checkbox:hover .checkbox-box {
+  border-color: #2563eb; /* Primary Blue */
+}
+
+/* Checked state */
+.custom-checkbox input[type="checkbox"]:checked + .checkbox-box {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+.custom-checkbox input[type="checkbox"]:checked + .checkbox-box svg {
+  transform: scale(1);
+}
+
+/* Keyboard accessibility outline (Focus Visible) */
+.custom-checkbox input[type="checkbox"]:focus-visible + .checkbox-box {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Disabled state */
+.custom-checkbox input[type="checkbox"]:disabled + .checkbox-box {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+.custom-checkbox input[type="checkbox"]:disabled ~ .checkbox-label {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Links inside labels (T&Cs) */
+.checkbox-label a {
+  color: #2563eb;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.checkbox-label a:hover {
+  color: #1d4ed8;
+}
