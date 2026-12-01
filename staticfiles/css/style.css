@@ -3,7 +3,7 @@
    ================================================================= */
 :root {
   --main-bg-tone: #004741;      /* Cyprus dark teal surface */
-  --main-bg-hover: #003833;
+  --main-bg-hover: #004741;
   --primary-bridal: #F0EDE4;  /* Sand white text/branding */
   --primary-hover: #F0EDE4;      
   --crimson-red: #004741;       /* Structural frames and borders */
@@ -363,7 +363,7 @@ button[type="submit"]:hover,
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background-color: var(--main-bg-tone);
+  background-color: var(--primary-bridal);
   border: 2px solid var(--crimson-red);
   display: inline-flex;
   align-items: center;
