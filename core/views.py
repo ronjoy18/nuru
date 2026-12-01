@@ -1,3 +1,4 @@
+from django.db.models import Q
 from .permissions import (
     IsBusinessMember,
     IsEmployee,
@@ -60,23 +61,28 @@ def api_login_view(request):
             username = data.get("username")
             password = data.get("password")
             
-            # Check if user exists first to give precise error instead of triggering brute-force lockouts blindly
-            try:
-                user_obj = User.objects.get(username=username) or User.objects.get(email=username)
+            # Safe lookup using Q objects
+            user_obj = User.objects.filter(Q(username=username) | Q(email=username)).first()
+            
+            if user_obj:
                 if not user_obj.is_active:
-                    return JsonResponse({"success": False, "message": "Account pending email verification. Please check your inbox for the OTP."}, status=400)
-            except User.DoesNotExist:
-                pass
+                    return JsonResponse({
+                        "success": False, 
+                        "message": "Account pending email verification. Please check your inbox for the OTP."
+                    }, status=400)
+            else:
+                return JsonResponse({"success": False, "message": "User not found."}, status=400)
 
-            user = authenticate(request, username=username, password=password)
+            user = authenticate(request, username=user_obj.username, password=password)
             if user is not None:
                 login(request, user)
                 return JsonResponse({"success": True, "message": "Logged in successfully."})
-            return JsonResponse({"success": False, "message": "Invalid username or password."}, status=400)
+            
+            return JsonResponse({"success": False, "message": "Invalid password."}, status=400)
         except Exception as e:
+            print(f"Login Error: {str(e)}")  # Debugging log in terminal
             return JsonResponse({"success": False, "message": str(e)}, status=400)
     return JsonResponse({"success": False, "message": "Invalid request method."}, status=405)
-
 
 def api_register_view(request):
     """Registers user in pending state and fires email verification OTP."""
@@ -379,3 +385,4 @@ class FinancesViewSet(viewsets.ReadOnlyModelViewSet):
         if hasattr(user, "owner_profile"):
             return qs.filter(business__owner=user.owner_profile)
         return Finances.objects.none()
+    

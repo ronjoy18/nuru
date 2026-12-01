@@ -1,63 +1,98 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Nuru Business | Storekeeper Dashboard{% endblock %}
+{% block title %}Nuru Business | Staff Inventory Control{% endblock %}
 
 {% block content %}
 <div style="display: flex; flex-direction: column; gap: 24px;">
-  <!-- Welcome Banner -->
-  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal);">
-    <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0;">Storekeeper Inventory Control</h2>
-    <p style="color: var(--text-main); font-size: 0.95rem; margin-top: 6px;">Monitor warehouse intake, inspect batch arrivals, and manage stock logs.</p>
+  <!-- Staff Profile & Business Info Bar -->
+  <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+    <div><label style="font-size: 0.75rem;">Business Name:</label><input type="text" id="staffBizzName" readonly class="readonly-field" value="Loading..." /></div>
+    <div><label style="font-size: 0.75rem;">Profile Status:</label><input type="text" id="staffProfileStatus" readonly class="readonly-field" value="ACTIVE" /></div>
   </div>
 
-  <!-- Warehouse Stock Table -->
+  <!-- Warehouse Stock & Reconciliation Form -->
   <div class="frame-card">
-    <h3 class="frame-header">Warehouse Incoming Shipments</h3>
-    <div style="overflow-x: auto;">
-      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-        <thead>
-          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
-            <th style="padding: 10px;">Product Name</th>
-            <th style="padding: 10px;">Dispatched Qty</th>
-            <th style="padding: 10px;">Confirmed Qty</th>
-            <th style="padding: 10px;">Status</th>
-            <th style="padding: 10px;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="storekeeperTable">
-          <tr><td colspan="5" style="padding: 15px; text-align: center;">Loading store shipments...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h3 class="frame-header">Batch Arrival & Stock Reconciliation Audit</h3>
+    <form id="staffAuditForm" onsubmit="submitStaffAudit(event)" style="display: flex; flex-direction: column; gap: 15px;">
+      {% csrf_token %}
+      <div>
+        <label>Select Active Batch / Product</label>
+        <select id="auditBatchSelect" required onchange="populateBatchMeta()">
+          <option value="">-- Choose Batch --</option>
+        </select>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div><label>Owner Dispatched Qty</label><input type="text" id="auditOwnerQty" readonly class="readonly-field" /></div>
+        <div><label>Item Price Per Unit (SP)</label><input type="text" id="auditItemPrice" readonly class="readonly-field" /></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div>
+          <label>Confirm Stock In (Arrival Qty)</label>
+          <input type="number" step="0.001" id="staffIncomingInput" required oninput="validateStockMatch(this)" placeholder="Enter physical count..." />
+        </div>
+        <div><label>Rejects / Ruined Goods</label><input type="number" step="0.001" id="staffRejectsInput" value="0.000" /></div>
+        <div><label>Outgoing Stock Sold</label><input type="number" step="0.001" id="staffOutgoingInput" value="0.000" /></div>
+        <div><label>Remainder Stock</label><input type="number" step="0.001" id="staffRemainderInput" value="0.000" /></div>
+      </div>
+      <div><label>Audit Notes / Reason for Rejects</label><input type="text" id="staffNotes" placeholder="Required if rejects exist..." /></div>
+      <button type="submit" class="btn-primary" style="width: 100%;">Verify & Submit Audit</button>
+    </form>
   </div>
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", async function() {
+  let activeBatchesCache = [];
+
+  document.addEventListener("DOMContentLoaded", async () => {
     try {
+      const bizRes = await fetch('/api/bizz/v2/businesses/');
+      const bizData = await bizRes.json();
+      if(bizData.length > 0) { document.getElementById('staffBizzName').value = bizData[0].name; }
+
       const res = await fetch('/api/bizz/v2/batches/');
-      const batches = await res.json();
-      const tbody = document.getElementById('storekeeperTable');
-      tbody.innerHTML = '';
-      if (batches.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center;">No shipments recorded.</td></tr>';
-        return;
-      }
-      batches.forEach(b => {
-        tbody.innerHTML += `
-          <tr style="border-bottom: 1px solid #ddd;">
-            <td style="padding: 10px; font-weight: 600;">${b.product_name}</td>
-            <td style="padding: 10px;"><span class="readonly-field" style="padding: 4px 8px; width: auto;">${b.owner_incoming_qty} ${b.unit}</span></td>
-            <td style="padding: 10px;">${b.staff_confirmed_qty !== null ? b.staff_confirmed_qty + ' ' + b.unit : 'Pending'}</td>
-            <td style="padding: 10px;"><b>${b.status}</b></td>
-            <td style="padding: 10px;">${b.status === 'PENDING' ? 'Awaiting verification' : 'Verified'}</td>
-          </tr>
-        `;
+      activeBatchesCache = await res.json();
+      const select = document.getElementById('auditBatchSelect');
+      activeBatchesCache.forEach(b => {
+        select.innerHTML += `<option value="${b.id}">${b.product_name} (Dispatched: ${b.owner_incoming_qty})</option>`;
       });
-    } catch (e) {
-      console.error("Error loading storekeeper data", e);
-    }
+    } catch(e) { console.error("Error loading staff portal", e); }
   });
+
+  function populateBatchMeta() {
+    const id = document.getElementById('auditBatchSelect').value;
+    const batch = activeBatchesCache.find(b => b.id === id);
+    if(batch) {
+      document.getElementById('auditOwnerQty').value = batch.owner_incoming_qty;
+      document.getElementById('auditItemPrice').value = batch.selling_price_per_unit;
+    }
+  }
+
+  function validateStockMatch(input) {
+    const ownerQty = parseFloat(document.getElementById('auditOwnerQty').value || 0);
+    const entered = parseFloat(input.value || 0);
+    if(entered !== ownerQty) {
+      input.style.borderColor = 'red';
+      input.style.backgroundColor = '#fdecea';
+    } else {
+      input.style.borderColor = 'var(--success-green)';
+      input.style.backgroundColor = 'white';
+    }
+  }
+
+  async function submitStaffAudit(e) {
+    e.preventDefault();
+    const id = document.getElementById('auditBatchSelect').value;
+    const staff_confirmed_qty = document.getElementById('staffIncomingInput').value;
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const res = await fetch(`/api/bizz/v2/batches/${id}/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ staff_confirmed_qty })
+    });
+    if(res.ok) { alert("Stock audit and confirmation saved successfully!"); location.reload(); }
+    else { alert("Error saving stock confirmation."); }
+  }
 </script>
 {% endblock %}

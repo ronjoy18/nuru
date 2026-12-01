@@ -17,6 +17,8 @@ class User(AbstractUser):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     phone = PhoneNumberField(unique=True, help_text="Enter phone number", blank=True, null=True)
+    id_number = models.CharField(max_length=50, unique=True, blank=True, null=True, help_text="Official ID / Passport Number")
+    date_birth = models.DateField(blank=True, null=True, help_text="Date of Birth")
     role = models.CharField(max_length=32, choices=Role.choices, default=Role.OWNER)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -263,3 +265,15 @@ class MpesaTransaction(models.Model):
 
     def __str__(self):
         return f"{self.business.name} - {self.amount} KES ({self.status})"
+
+
+class InAppNotification(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Notification for {self.user.username}: {self.title}"    

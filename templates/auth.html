@@ -15,7 +15,7 @@
   </div>
 </div>
 
-<!-- 1. SIGN IN POPUP -->
+<!-- 1. SIGN IN POPUP WITH ROLE TOGGLE -->
 <div id="loginPopup" class="popup-overlay">
   <div class="popup-card">
     <div class="popup-header">
@@ -25,7 +25,15 @@
     <div class="popup-body" style="text-align: left;">
       <form id="loginForm">
         {% csrf_token %}
-        <div style="margin-bottom: 12px;">
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Sign In As Role</label>
+          <select id="loginRole" required>
+            <option value="OWNER">Business Owner</option>
+            <option value="STOREKEEPER">Store Keeper</option>
+            <option value="EMPLOYEE">Employee</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 10px;">
           <label style="font-size: 0.85rem; font-weight: 600;">Username or Email</label>
           <input type="text" id="loginUsername" required placeholder="Enter username..." />
         </div>
@@ -33,16 +41,13 @@
           <label style="font-size: 0.85rem; font-weight: 600;">Password</label>
           <input type="password" id="loginPassword" required placeholder="Enter password..." />
         </div>
-        <div style="margin-bottom: 15px; font-size: 0.85rem;">
-          <a href="javascript:void(0)" onclick="switchModal('loginPopup', 'forgotPopup')" style="color: var(--primary-bridal); font-weight: 600;">Forgot Password?</a>
-        </div>
         <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
       </form>
     </div>
   </div>
 </div>
 
-<!-- 2. REGISTER POPUP WITH PHONE & PASSWORD CONFIRMATION -->
+<!-- 2. REGISTER POPUP WITH FULL OFFICIAL & BUSINESS FIELDS -->
 <div id="registerPopup" class="popup-overlay">
   <div class="popup-card">
     <div class="popup-header">
@@ -50,9 +55,18 @@
       <button class="popup-close" onclick="closePopup('registerPopup')">&times;</button>
     </div>
     <div class="popup-body" style="text-align: left;">
-      <!-- Step 1: Registration Form -->
       <form id="registerForm">
         {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 600;">First Name</label>
+            <input type="text" id="regFirstName" required placeholder="John" />
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 600;">Last Name</label>
+            <input type="text" id="regLastName" required placeholder="Doe" />
+          </div>
+        </div>
         <div style="margin-bottom: 10px;">
           <label style="font-size: 0.85rem; font-weight: 600;">Username</label>
           <input type="text" id="regUsername" required placeholder="Choose username..." />
@@ -62,71 +76,41 @@
           <input type="email" id="regEmail" required placeholder="name@example.com" />
         </div>
         <div style="margin-bottom: 10px;">
-          <label style="font-size: 0.85rem; font-weight: 600;">Phone Number (e.g. +2547XXXXXXXX)</label>
+          <label style="font-size: 0.85rem; font-weight: 600;">Phone Number (+2547XXXXXXXX)</label>
           <input type="text" id="regPhone" required placeholder="+254712345678" />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 600;">ID / Passport No</label>
+            <input type="text" id="regIdNumber" required placeholder="12345678" />
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 600;">Date of Birth</label>
+            <input type="date" id="regDob" required />
+          </div>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 0.85rem; font-weight: 600;">Business Name</label>
+          <input type="text" id="regBusinessName" required placeholder="Enter shop or business name..." />
         </div>
         <div style="margin-bottom: 10px;">
           <label style="font-size: 0.85rem; font-weight: 600;">Password</label>
-          <input type="password" id="regPassword" oninput="checkPasswordStrength(this.value)" required placeholder="Create secure password..." />
-          <ul id="passwordRequirements" style="font-size: 0.75rem; margin-top: 6px; padding-left: 18px; color: var(--text-muted);">
-            <li id="lengthCheck" style="color: red;">At least 8 characters</li>
-            <li id="upperCheck" style="color: red;">At least one uppercase letter (A-Z)</li>
-            <li id="numberCheck" style="color: red;">At least one number (0-9)</li>
-            <li id="specialCheck" style="color: red;">At least one special character (!@#$%^&*)</li>
-          </ul>
+          <input type="password" id="regPassword" required placeholder="Create secure password..." />
         </div>
-        <div style="margin-bottom: 10px;">
+        <div style="margin-bottom: 15px;">
           <label style="font-size: 0.85rem; font-weight: 600;">Confirm Password</label>
-          <input type="password" id="regPasswordConfirm" required placeholder="Confirm secure password..." />
+          <input type="password" id="regPasswordConfirm" required placeholder="Confirm password..." />
         </div>
-        <div style="margin-bottom: 15px; display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem;">
-          <input type="checkbox" id="privacyCheckbox" required style="width: 18px; height: 18px; margin-top: 2px;" />
-          <label for="privacyCheckbox">I agree to the <a href="{% url 'privacy-policy' %}" target="_blank" style="color: var(--primary-bridal); font-weight: 600;">Privacy Policy</a> under Kenya DPA 2019.</label>
-        </div>
-        <button type="submit" id="regSubmitBtn" class="btn-primary" style="width: 100%; opacity: 0.6; cursor: not-allowed;" disabled>Register & Send OTP</button>
+        <button type="submit" id="regSubmitBtn" class="btn-primary" style="width: 100%;">Register & Send OTP</button>
       </form>
 
-      <!-- Step 2: Pending Email Verification OTP Section (Hidden initially) -->
       <form id="regOtpVerifyForm" style="display: none;" onsubmit="verifyRegistrationOTP(event)">
-        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--success-green); font-weight: 600;">A verification OTP has been sent to your email. Enter it below to activate your account.</p>
+        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--success-green); font-weight: 600;">Enter the 6-digit verification code sent to your email.</p>
         <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.85rem; font-weight: 600;">Enter 6-Digit Email OTP</label>
           <input type="text" id="regEnteredOtp" maxlength="6" required placeholder="123456" />
         </div>
         <button type="submit" class="btn-primary" style="width: 100%;">Verify & Activate Account</button>
       </form>
-    </div>
-  </div>
-</div>
-
-<!-- 3. FORGOT PASSWORD & OTP -->
-<div id="forgotPopup" class="popup-overlay">
-  <div class="popup-card">
-    <div class="popup-header">
-      <h3>Password Recovery</h3>
-      <button class="popup-close" onclick="closePopup('forgotPopup')">&times;</button>
-    </div>
-    <div class="popup-body" style="text-align: left;">
-      <div id="otpRequestStep">
-        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--text-muted);">Enter your email to receive an OTP.</p>
-        <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.85rem; font-weight: 600;">Email Address</label>
-          <input type="email" id="recoveryEmail" required placeholder="Enter your email..." />
-        </div>
-        <button type="button" class="btn-primary" onclick="requestOTP()" style="width: 100%;">Send OTP</button>
-      </div>
-      <div id="otpVerifyStep" style="display: none;">
-        <p style="font-size: 0.85rem; margin-bottom: 12px; color: var(--success-green); font-weight: 600;">OTP sent successfully!</p>
-        <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.85rem; font-weight: 600;">Enter 6-Digit OTP</label>
-          <input type="text" id="enteredOtp" maxlength="6" required placeholder="123456" />
-        </div>
-        <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.85rem; font-weight: 600;">New Password</label>
-          <input type="password" id="newPassword" required placeholder="New secure password..." />
-        </div>
-        <button type="button" class="btn-primary" onclick="verifyOTPAndReset()" style="width: 100%;">Reset Password</button>
-      </div>
     </div>
   </div>
 </div>

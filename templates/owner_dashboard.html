@@ -5,58 +5,220 @@
 
 {% block content %}
 <div style="display: flex; flex-direction: column; gap: 24px;">
+  <!-- Header Action Bar -->
   <div class="frame-card" style="background-color: var(--main-bg-tone); border: 2px solid var(--primary-bridal); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
     <div>
       <h2 class="frame-header" style="color: var(--primary-bridal); margin: 0; border: none; padding: 0;">Owner Command Center</h2>
-      <p style="color: var(--text-main); font-size: 0.9rem; margin-top: 4px;">Monitor real-time cashflow, eliminate theft, and audit weekly profits.</p>
+      <p style="color: var(--text-main); font-size: 0.9rem; margin-top: 4px;">Monitor cashflow, manage staff, and audit business operations.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
-      <button class="btn-primary" onclick="openPopup('productPopup')">+ Add Product</button>
-      <button class="btn-primary" onclick="openPopup('batchPopup')" style="background-color: var(--primary-bridal); color: var(--white);">+ Dispatch New Stock</button>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn-primary" onclick="openPopup('staffPopup')">+ Add Staff</button>
+      <button class="btn-primary" onclick="openPopup('productPopup')">+ Add Item</button>
+      <button class="btn-primary" onclick="openPopup('batchPopup')">+ Incoming Stock</button>
+      <button class="btn-primary" onclick="openPopup('rejectsPopup')">+ Add Rejects</button>
+      <button class="btn-primary" onclick="openPopup('outgoingPopup')">+ Outgoing Stock</button>
     </div>
   </div>
 
+  <!-- Do Math & Financial Status Calculator -->
+  <div class="frame-card">
+    <h3 class="frame-header">Do Math & Business Status</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+      <div class="readonly-field">Total Buying Price (BP): <span id="mathTotalBp">0.00</span></div>
+      <div class="readonly-field">Total Sold (SL): <span id="mathTotalSl">0.00</span></div>
+      <div class="readonly-field" style="color: var(--success-green);">Total Profit: <span id="mathTotalProfit">0.00</span></div>
+      <div class="readonly-field">Potential Profit: <span id="mathPotentialProfit">0.00</span></div>
+      <div class="readonly-field" style="color: var(--danger-red);">Total Losses: <span id="mathLosses">0.00</span></div>
+      <div class="readonly-field">Business Status: <strong id="mathStatus">ACTIVE</strong></div>
+    </div>
+    <button class="btn-primary" onclick="calculateBusinessMath()">Refresh / Do Math Calculations</button>
+  </div>
+
+  <!-- Financial Reports Table -->
   <div class="frame-card">
     <h3 class="frame-header">Financial Audits & Anti-Theft Alarms</h3>
     <div style="overflow-x: auto;">
       <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
         <thead>
           <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
-            <th style="padding: 10px;">Product</th><th style="padding: 10px;">Capital Used</th><th style="padding: 10px;">Expected Rev</th><th style="padding: 10px;">Actual Cash</th><th style="padding: 10px;">Variance</th><th style="padding: 10px;">State</th>
+            <th style="padding: 10px;">Capital Used</th>
+            <th style="padding: 10px;">Expected Rev</th>
+            <th style="padding: 10px;">Actual Cash</th>
+            <th style="padding: 10px;">Net Profit</th>
+            <th style="padding: 10px;">State</th>
           </tr>
         </thead>
-        <tbody id="financesTable"><tr><td colspan="6" style="padding: 15px; text-align: center;">Loading financial reports...</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="frame-card">
-    <h3 class="frame-header">Stock Batches & Weekly Accounting</h3>
-    <div style="overflow-x: auto;">
-      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-        <thead>
-          <tr style="border-bottom: 2px solid var(--crimson-red); color: var(--primary-bridal);">
-            <th style="padding: 10px;">Product</th><th style="padding: 10px;">Incoming</th><th style="padding: 10px;">BP / SP</th><th style="padding: 10px;">Sold</th><th style="padding: 10px;">Profit</th><th style="padding: 10px;">Status</th><th style="padding: 10px;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="ownerBatchTable"><tr><td colspan="7" style="padding: 15px; text-align: center;">Loading stock batches...</td></tr></tbody>
+        <tbody id="financesTable"><tr><td colspan="5" style="padding: 15px; text-align: center;">Loading financial reports...</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- Modals for Owner -->
-<div id="productPopup" class="popup-overlay">
+<!-- ================= MODALS ================= -->
+
+<!-- Add Staff Modal -->
+<div id="staffPopup" class="popup-overlay">
   <div class="popup-card">
-    <div class="popup-header"><h3>Add Product</h3><button class="popup-close" onclick="closePopup('productPopup')">&times;</button></div>
+    <div class="popup-header"><h3>Add Staff Member</h3><button class="popup-close" onclick="closePopup('staffPopup')">&times;</button></div>
     <div class="popup-body" style="text-align: left;">
-      <form id="productForm">
-        <div style="margin-bottom: 12px;"><label>Business ID</label><input type="text" id="prodBusinessId" required /></div>
-        <div style="margin-bottom: 12px;"><label>Product Name</label><input type="text" id="prodName" required /></div>
-        <div style="margin-bottom: 15px;"><label>Unit</label><select id="prodUnit"><option value="KG">KG</option><option value="LITERS">Liters</option><option value="PCS">Pieces</option></select></div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Save Product</button>
+      <form id="staffForm" onsubmit="submitStaff(event)">
+        <div style="margin-bottom: 10px;"><label>Role Category</label><select id="staffRole" required><option value="STOREKEEPER">Store Keeper</option><option value="EMPLOYEE">Employee</option></select></div>
+        <div style="margin-bottom: 10px;"><label>Business UUID</label><input type="text" id="staffBusinessId" required placeholder="Business ID..." /></div>
+        <div style="margin-bottom: 10px;"><label>Username</label><input type="text" id="staffUsername" required /></div>
+        <div style="margin-bottom: 10px;"><label>Password</label><input type="password" id="staffPassword" required /></div>
+        <div style="margin-bottom: 15px;"><label>Phone Number</label><input type="text" id="staffPhone" placeholder="+2547..." /></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Create Staff Account</button>
       </form>
     </div>
   </div>
 </div>
+
+<!-- Add Product / Item Modal -->
+<div id="productPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header"><h3>Add Business Item</h3><button class="popup-close" onclick="closePopup('productPopup')">&times;</button></div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="productForm" onsubmit="submitProduct(event)">
+        <div style="margin-bottom: 10px;"><label>Business ID</label><input type="text" id="prodBusinessId" required /></div>
+        <div style="margin-bottom: 10px;"><label>Item Name</label><input type="text" id="prodName" required placeholder="e.g. Rice / Sugar" /></div>
+        <div style="margin-bottom: 15px;"><label>Unit</label><select id="prodUnit"><option value="KG">Kilograms (KG)</option><option value="LITERS">Liters</option><option value="PCS">Pieces</option><option value="SACK">Sack</option></select></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Save Item</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Incoming Stock Modal -->
+<div id="batchPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header"><h3>Add Incoming Stock</h3><button class="popup-close" onclick="closePopup('batchPopup')">&times;</button></div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="batchForm" onsubmit="submitBatch(event)">
+        <div style="margin-bottom: 10px;"><label>Business ID</label><input type="text" id="batchBusinessId" required /></div>
+        <div style="margin-bottom: 10px;"><label>Product ID</label><input type="text" id="batchProductId" required /></div>
+        <div style="margin-bottom: 10px;"><label>Incoming Quantity</label><input type="number" step="0.001" id="batchQty" required /></div>
+        <div style="margin-bottom: 10px;"><label>Total Buying Price (BP)</label><input type="number" step="0.01" id="batchBp" required /></div>
+        <div style="margin-bottom: 15px;"><label>Selling Price Per Unit (SP)</label><input type="number" step="0.01" id="batchSp" required /></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Save Incoming Stock</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Rejects Modal -->
+<div id="rejectsPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header"><h3>Add Rejects / Ruined Goods</h3><button class="popup-close" onclick="closePopup('rejectsPopup')">&times;</button></div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="rejectsForm" onsubmit="submitReject(event)">
+        <div style="margin-bottom: 10px;"><label>Batch ID</label><input type="text" id="rejectBatchId" required /></div>
+        <div style="margin-bottom: 10px;"><label>Reject Quantity</label><input type="number" step="0.001" id="rejectQty" required /></div>
+        <div style="margin-bottom: 15px;"><label>Reason</label><input type="text" id="rejectReason" required placeholder="Damaged/Expired..." /></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Save Rejects</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Outgoing Stock Modal -->
+<div id="outgoingPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-header"><h3>Add Outgoing Stock</h3><button class="popup-close" onclick="closePopup('outgoingPopup')">&times;</button></div>
+    <div class="popup-body" style="text-align: left;">
+      <form id="outgoingForm" onsubmit="submitOutgoing(event)">
+        <div style="margin-bottom: 10px;"><label>Batch ID</label><input type="text" id="outBatchId" required /></div>
+        <div style="margin-bottom: 10px;"><label>Outgoing Quantity</label><input type="number" step="0.001" id="outQty" required /></div>
+        <div style="margin-bottom: 15px;"><label>Optional Discount</label><input type="number" step="0.01" id="outDiscount" value="0.00" /></div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Save Outgoing Stock</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => { calculateBusinessMath(); });
+
+  async function calculateBusinessMath() {
+    try {
+      const res = await fetch('/api/bizz/v2/finances/');
+      const data = await res.json();
+      let totalBp = 0, totalRev = 0, totalProfit = 0, totalLoss = 0;
+      data.forEach(f => {
+        totalBp += parseFloat(f.total_capital_used || 0);
+        totalRev += parseFloat(f.actual_revenue_collected || 0);
+        totalProfit += parseFloat(f.net_profit || 0);
+        totalLoss += parseFloat(f.loss_value || 0);
+      });
+      document.getElementById('mathTotalBp').innerText = totalBp.toFixed(2);
+      document.getElementById('mathTotalSl').innerText = totalRev.toFixed(2);
+      document.getElementById('mathTotalProfit').innerText = totalProfit.toFixed(2);
+      document.getElementById('mathPotentialProfit').innerText = (totalProfit * 1.2).toFixed(2);
+      document.getElementById('mathLosses').innerText = totalLoss.toFixed(2);
+      document.getElementById('mathStatus').innerText = totalLoss > 0 ? "ALARM / DISCREPANCY" : "HEALTHY ACTIVE";
+    } catch (e) { console.error("Math calc error", e); }
+  }
+
+  async function submitStaff(e) {
+    e.preventDefault();
+    const role = document.getElementById('staffRole').value;
+    const endpoint = role === 'STOREKEEPER' ? '/api/bizz/v2/storekeepers/' : '/api/bizz/v2/employees/';
+    const payload = {
+      business: document.getElementById('staffBusinessId').value,
+      username: document.getElementById('staffUsername').value,
+      password: document.getElementById('staffPassword').value,
+      phone: document.getElementById('staffPhone').value
+    };
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) { alert("Staff created successfully with login credentials!"); closePopup('staffPopup'); }
+    else { alert("Error creating staff."); }
+  }
+
+  async function submitProduct(e) {
+    e.preventDefault();
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const res = await fetch('/api/bizz/v2/products/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ business: document.getElementById('prodBusinessId').value, name: document.getElementById('prodName').value, default_unit: document.getElementById('prodUnit').value })
+    });
+    if (res.ok) { alert("Item saved!"); closePopup('productPopup'); }
+  }
+
+  async function submitBatch(e) {
+    e.preventDefault();
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const res = await fetch('/api/bizz/v2/batches/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ business: document.getElementById('batchBusinessId').value, product: document.getElementById('batchProductId').value, owner_incoming_qty: document.getElementById('batchQty').value, total_buying_price: document.getElementById('batchBp').value, selling_price_per_unit: document.getElementById('batchSp').value })
+    });
+    if (res.ok) { alert("Incoming stock saved!"); closePopup('batchPopup'); }
+  }
+
+  async function submitReject(e) {
+    e.preventDefault();
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const res = await fetch('/api/bizz/v2/logs/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ batch: document.getElementById('rejectBatchId').value, log_type: 'REJECTS', quantity: document.getElementById('rejectQty').value, reason: document.getElementById('rejectReason').value })
+    });
+    if (res.ok) { alert("Rejects logged!"); closePopup('rejectsPopup'); }
+  }
+
+  async function submitOutgoing(e) {
+    e.preventDefault();
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const res = await fetch('/api/bizz/v2/logs/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify({ batch: document.getElementById('outBatchId').value, log_type: 'OUTGOING', quantity: document.getElementById('outQty').value, discount: document.getElementById('outDiscount').value })
+    });
+    if (res.ok) { alert("Outgoing stock logged successfully!"); closePopup('outgoingPopup'); }
+  }
+
+  function openPopup(id) { document.getElementById(id).classList.add('active'); }
+  function closePopup(id) { document.getElementById(id).classList.remove('active'); }
+</script>
 {% endblock %}
