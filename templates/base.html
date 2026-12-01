@@ -53,13 +53,13 @@
         <button class="sidebar-close-btn" onclick="toggleSidebar()">&times;</button>
       </div>
       <ul class="sidebar-links">
-        <li><a href="{% url 'dashboard' %}"><span class="profile-icon" style="width:24px;height:24px;font-size:0.7rem;">👤</span> Profile & Account</a></li>
-        <li><a href="javascript:void(0)" onclick="openPopup('settingsPopup'); toggleSidebar();"><span style="font-size: 1.1rem;">⚙️</span> Business Settings & Currency</a></li>
-        <li><a href="{% url 'dashboard' %}"><span class="stats-icon" style="transform: scale(0.8);"></span> Business Statistics (ML)</a></li>
-        <li><a href="{% url 'dashboard' %}"><span style="font-size: 1.1rem;">📋</span> Stock & Transaction History</a></li>
-        <li><a href="{% url 'dashboard' %}"><span style="font-size: 1.1rem;">💡</span> Profit & Business Advice</a></li>
-        <li><a href="{% url 'manage-subscription' %}"><span style="font-size: 1.1rem;">💳</span> Manage Subscription</a></li> <!-- <-- Added -->
-        <li>
+        <li><a href="{% url 'dashboard' %}"><span class="icon icon-profile" style="width:20px;height:20px;background:currentColor;border-radius:50%;"></span> Profile & Account</a></li>
+        <li><a href="javascript:void(0)" onclick="openPopup('settingsPopup'); toggleSidebar();"><span class="icon icon-settings"></span> Business Settings & Currency</a></li>
+        <li><a href="{% url 'dashboard' %}"><span class="icon icon-stats"></span> Business Statistics (ML)</a></li>
+        <li><a href="{% url 'dashboard' %}"><span class="icon icon-history"></span> Stock & Transaction History</a></li>
+        <li><a href="{% url 'dashboard' %}"><span class="icon icon-bulb"></span> Profit & Business Advice</a></li>
+        <li><a href="{% url 'manage-subscription' %}"><span class="icon icon-card"></span> Manage Subscription</a></li>
+      </ul>
           <form action="{% url 'logout' %}" method="post" style="width:100%; margin:0;">
             {% csrf_token %}
             <button type="submit" style="background:none; border:none; width:100%; padding: 12px 16px; display:flex; align-items:center; gap:14px; font-weight:600; color:var(--danger-red); cursor:pointer; border-radius:var(--border-radius);">

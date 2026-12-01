@@ -2,13 +2,13 @@
 1. COLOR PALETTE & GLOBAL RESET (CYPRUS & SAND THEME)
    ================================================================= */
 :root {
-  --main-bg-tone: #004741;      /* Sand warm neutral background / surface */ 
-  --main-bg-hover: #004741;
-  --primary-bridal: #F0EDE4;  /**//* Cyprus dark teal for text, branding, and emphasis */
-  --primary-hover: #F0EDE4;      /**/
-  --crimson-red: #F0EDE4;       /* Cyprus structural frames and borders */
+  --main-bg-tone: #004741;      /* Cyprus dark teal surface */
+  --main-bg-hover: #003833;
+  --primary-bridal: #F0EDE4;  /* Sand white text/branding */
+  --primary-hover: #F0EDE4;      
+  --crimson-red: #004741;       /* Structural frames and borders */
   --crimson-tint: rgba(0, 71, 65, 0.06);
-  --bg-main: #004741;           /* Soft warm background matching Sand */
+  --bg-main: #004741;           /* Background matching Cyprus */
   --text-main: #F0EDE4;
   --text-muted: #F0EDE4;
   --white: #004741;
@@ -171,7 +171,7 @@ button[type="submit"]:hover,
 }
 
 .sidebar-header h3 {
-  color: var(--main-bg-tone);
+  color: var(--primary-bridal);
   font-size: 1.15rem;
   font-weight: 800;
 }
@@ -179,7 +179,7 @@ button[type="submit"]:hover,
 .sidebar-close-btn {
   background: var(--white);
   border: 1px solid var(--main-bg-tone);
-  color: var(--main-bg-hover);
+  color: #004741;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -213,7 +213,7 @@ button[type="submit"]:hover,
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  color: var(--text-main);
+  color: #004741; /* Cyprus text color */
   background: transparent;
   text-decoration: none;
   font-weight: 600;
@@ -228,8 +228,8 @@ button[type="submit"]:hover,
 
 .sidebar-links li a:hover,
 .sidebar-links li button:hover {
-  background-color: var(--crimson-red);
-  color: var(--primary-bridal);
+  background-color: #ffffff; /* White hover background */
+  color: #004741;            /* Cyprus text color on hover */
   transform: translateX(4px);
 }
 
@@ -339,7 +339,7 @@ button[type="submit"]:hover,
 }
 
 /* =================================================================
-6. UI ICONS
+6. UI ICONS & CUSTOM CSS GRAPHICS
    ================================================================= */
 .menu-icon {
   display: flex;
@@ -354,7 +354,7 @@ button[type="submit"]:hover,
   display: block;
   height: 3px;
   width: 100%;
-  background-color: #004741;
+  background-color: #004741; /* Cyprus 3 hyphens */
   border-radius: 2px;
   transition: all 0.3s;
 }
@@ -413,11 +413,143 @@ button[type="submit"]:hover,
 .stats-icon .bar:nth-child(2) { height: 100%; background-color: var(--primary-bridal); }
 .stats-icon .bar:nth-child(3) { height: 70%; }
 
+/* Custom Icon Classes */
+.icon {
+  display: inline-block;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  color: #004741; /* Cyprus Green */
+}
+
+/* 1. IDEA BULB */
+.icon-bulb::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 50% 50% 40% 40%;
+  box-sizing: border-box;
+}
+.icon-bulb::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 8px;
+  width: 8px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 0 0 3px 3px;
+}
+
+/* 2. STATISTIC GRAPH */
+.icon-stats {
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  background:
+    linear-gradient(currentColor, currentColor) 3px 11px / 3px 9px no-repeat,
+    linear-gradient(currentColor, currentColor) 9px 6px / 3px 14px no-repeat,
+    linear-gradient(currentColor, currentColor) 15px 2px / 3px 18px no-repeat;
+}
+
+/* 3. PROFIT ICON: DOLLAR + PLUS */
+.icon-profit::before {
+  content: "$";
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  font: bold 18px/1 sans-serif;
+}
+.icon-profit::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 3px;
+  width: 8px;
+  height: 8px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 8px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 8px no-repeat;
+}
+
+/* 4. ATM / PAYMENT CARD */
+.icon-card {
+  height: 18px;
+  margin-top: 3px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+.icon-card::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+}
+.icon-card::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 5px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* 5. SETTINGS GEAR */
+.icon-settings {
+  border: 3px dashed currentColor;
+  border-radius: 50%;
+}
+.icon-settings::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* 6. HISTORY ICON */
+.icon-history {
+  border: 2px solid currentColor;
+  border-left-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-45deg);
+}
+.icon-history::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0px;
+  border: 4px solid transparent;
+  border-right-color: currentColor;
+  transform: rotate(45deg);
+}
+.icon-history::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 9px;
+  width: 5px;
+  height: 6px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
 /* =================================================================
 7. FOOTER & SOCIAL MEDIA (FIXED COMPACT SIZING)
    ================================================================= */
 footer {
-  background-color: #F0EDE4;;
+  background-color: #F0EDE4;
   color: var(--primary-bridal);
   padding: 40px 20px 20px;
   margin-top: 60px;
