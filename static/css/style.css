@@ -171,14 +171,14 @@ button[type="submit"]:hover,
 }
 
 .sidebar-header h3 {
-  color: var(--primary-bridal);
+  color: var(--main-bg-tone);
   font-size: 1.15rem;
   font-weight: 800;
 }
 
 .sidebar-close-btn {
   background: var(--white);
-  border: 1px solid var(--primary-bridal);
+  border: 1px solid var(--main-bg-tone);
   color: var(--primary-bridal);
   width: 32px;
   height: 32px;
@@ -193,7 +193,7 @@ button[type="submit"]:hover,
 }
 
 .sidebar-close-btn:hover {
-  background-color: var(--main-bg-tone);
+  background-color: var(--primary-bridal);
 }
 
 .sidebar-links {
@@ -219,7 +219,7 @@ button[type="submit"]:hover,
   font-weight: 600;
   font-size: 0.95rem;
   border-radius: var(--border-radius);
-  border-bottom: 1px solid var(--bg-main);
+  border-bottom: 1px solid var(--main-bg-hover);
   width: 100%;
   text-align: left;
   cursor: pointer;
