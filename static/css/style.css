@@ -363,7 +363,7 @@ button[type="submit"]:hover,
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background-color: var(--primary-bridal);
+  background-color: var(--main-bg-tone);
   border: 2px solid var(--crimson-red);
   display: inline-flex;
   align-items: center;
@@ -473,8 +473,8 @@ button[type="submit"]:hover,
   width: 8px;
   height: 8px;
   background:
-    linear-gradient(currentColor, currentColor) center / 8px 2px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 2px 8px no-repeat;
+    linear-gradient(#F0EDE4, #F0EDE4) center / 8px 2px no-repeat,
+    linear-gradient(#F0EDE4, #F0EDE4) center / 2px 8px no-repeat;
 }
 
 /* 4. ATM / PAYMENT CARD */
