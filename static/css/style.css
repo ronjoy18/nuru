@@ -275,20 +275,6 @@ button[type="submit"]:hover,
   visibility: visible;
 }
 
-.popup-card {
-  background-color: var(--main-bg-tone);
-  color: var(--primary-bridal);
-  width: 90%;
-  max-width: 500px;
-  padding: 24px;
-  border-radius: var(--border-radius);
-  box-shadow: 0 10px 25px rgba(0, 71, 65, 0.2);
-  border: 2px solid var(--crimson-red);
-  border-top: 6px solid var(--primary-bridal);
-  position: relative;
-  transform: translateY(-20px);
-  transition: transform 0.3s ease;
-}
 
 .popup-overlay.active .popup-card {
   transform: translateY(0);
@@ -707,3 +693,21 @@ footer {
 .checkbox-label a:hover {
   color: #1d4ed8;
 }
+
+.popup-card {
+  background-color: var(--main-bg-tone);
+  color: var(--primary-bridal);
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;          /* Limits height to 85% of mobile viewport */
+  overflow-y: auto;          /* Enables smooth vertical scrolling */
+  padding: 24px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 10px 25px rgba(0, 71, 65, 0.2);
+  border: 2px solid var(--crimson-red);
+  border-top: 6px solid var(--primary-bridal);
+  position: relative;
+  transform: translateY(-20px);
+  transition: transform 0.3s ease;
+}
+

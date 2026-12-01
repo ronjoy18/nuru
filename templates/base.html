@@ -13,7 +13,30 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body style="display: flex; flex-direction: column; min-height: 100vh;">
+  <!-- COOKIE CONSENT BANNER (GDPR & Kenya DPA 2019) -->
+    <div id="cookieBanner" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; background-color: #004741; color: #F0EDE4; padding: 16px 24px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); border-top: 2px solid #F0EDE4; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 280px; font-size: 0.9rem; line-height: 1.5;">
+        We use essential cookies and tracking analytics to secure your anti-theft cashflow session and ensure compliance under the <strong>Kenya Data Protection Act (DPA) 2019</strong>. By continuing to use Nuru Business, you consent to our privacy terms.
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button onclick="acceptCookies()" style="background-color: #F0EDE4; color: #004741; border: none; padding: 10px 20px; font-weight: 700; border-radius: 6px; cursor: pointer;">Accept & Close</button>
+      </div>
+    </div>
 
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        if (!localStorage.getItem('nuru_cookie_accepted')) {
+          document.getElementById('cookieBanner').style.display = 'flex';
+        }
+      });
+
+      function acceptCookies() {
+        localStorage.setItem('nuru_cookie_accepted', 'true');
+        document.getElementById('cookieBanner').style.display = 'none';
+      }
+    </script>
+
+    
     <!-- TOP NAVIGATION BAR -->
     <header style="background-color: #F0EDE4; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--crimson-red); box-shadow: var(--box-shadow); position: sticky; top: 0; z-index: 100;">
       <div style="display: flex; align-items: center; gap: 16px;">
