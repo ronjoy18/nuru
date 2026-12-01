@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   
-  <circle cx="256" cy="256" r="240" fill="#FFFDF1" />
+  <circle cx="256" cy="256" r="240" fill="#2A2312" />
   
   
-  <circle cx="256" cy="256" r="215" fill="#59C749" />
+  <circle cx="256" cy="256" r="215" fill="#FFBE0B" />
 
   
-  <circle cx="256" cy="100" r="22" fill="#FFFDF1" />
-  <circle cx="116" cy="240" r="22" fill="#FFFDF1" />
-  <circle cx="396" cy="240" r="22" fill="#FFFDF1" />
-  <circle cx="200" cy="350" r="22" fill="#FFFDF1" />
-  <circle cx="312" cy="350" r="22" fill="#FFFDF1" />
+  <circle cx="256" cy="100" r="22" fill="#2A2312" />
+  <circle cx="116" cy="240" r="22" fill="#2A2312" />
+  <circle cx="396" cy="240" r="22" fill="#2A2312" />
+  <circle cx="200" cy="350" r="22" fill="#2A2312" />
+  <circle cx="312" cy="350" r="22" fill="#2A2312" />
 
   
-  <path d="M206 290V176h38l66 88V176h38v114h-38l-66-88v88h-38z" fill="#FFFDF1" />
+  <path d="M206 290V176h38l66 88V176h38v114h-38l-66-88v88h-38z" fill="#2A2312" />
 </svg>

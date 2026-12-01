@@ -2,18 +2,18 @@
 1. COLOR PALETTE & GLOBAL RESET (CYPRUS & SAND THEME)
    ================================================================= */
 :root {
-  --main-bg-tone: #FFFDF1;      /* Cyprus dark teal surface */
+  --main-bg-tone: #2A2312;      /* Cyprus dark teal surface */
   --main-bg-hover: #003833;
-  --primary-bridal: #59C749;  /* Sand white text/branding */
-  --primary-hover: #59C749;      
-  --crimson-red: #FFFDF1;       /* Structural frames and borders */
+  --primary-bridal: #FFBE0B;  /* Sand white text/branding */
+  --primary-hover: #FFBE0B;      
+  --crimson-red: #2A2312;       /* Structural frames and borders */
   --crimson-tint: rgba(0, 71, 65, 0.06);
-  --bg-main: #FFFDF1;           /* Background matching Cyprus */
-  --text-main: #59C749;
-  --text-muted: #59C749;
-  --white: #FFFDF1;
+  --bg-main: #2A2312;           /* Background matching Cyprus */
+  --text-main: #FFBE0B;
+  --text-muted: #FFBE0B;
+  --white: #2A2312;
   --danger-red: #b51d29; 
-  --success-green: #59C749;
+  --success-green: #FFBE0B;
   --border-radius: 8px;
   --box-shadow: 0 4px 14px rgba(0, 71, 65, 0.1);
 }
@@ -148,7 +148,7 @@ button[type="submit"]:hover,
   left: -300px;
   width: 280px;
   height: 100%;
-  background-color: #59C749;
+  background-color: #FFBE0B;
   border-right: 2px solid var(--main-bg-tone);
   box-shadow: 5px 0 20px rgba(0, 71, 65, 0.15);
   z-index: 1000;
@@ -179,7 +179,7 @@ button[type="submit"]:hover,
 .sidebar-close-btn {
   background: var(--white);
   border: 1px solid var(--main-bg-tone);
-  color: #FFFDF1;
+  color: #2A2312;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -213,7 +213,7 @@ button[type="submit"]:hover,
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  color: #FFFDF1; /* Cyprus text color */
+  color: #2A2312; /* Cyprus text color */
   background: transparent;
   text-decoration: none;
   font-weight: 600;
@@ -229,7 +229,7 @@ button[type="submit"]:hover,
 .sidebar-links li a:hover,
 .sidebar-links li button:hover {
   background-color: #ffffff; /* White hover background */
-  color: #FFFDF1;            /* Cyprus text color on hover */
+  color: #2A2312;            /* Cyprus text color on hover */
   transform: translateX(4px);
 }
 
@@ -354,7 +354,7 @@ button[type="submit"]:hover,
   display: block;
   height: 3px;
   width: 100%;
-  background-color: #FFFDF1; /* Cyprus 3 hyphens */
+  background-color: #2A2312; /* Cyprus 3 hyphens */
   border-radius: 2px;
   transition: all 0.3s;
 }
@@ -421,7 +421,7 @@ button[type="submit"]:hover,
   height: 24px;
   box-sizing: border-box;
   vertical-align: middle;
-  color: #FFFDF1; /* Cyprus Green */
+  color: #2A2312; /* Cyprus Green */
 }
 
 /* 1. IDEA BULB */
@@ -549,7 +549,7 @@ button[type="submit"]:hover,
 7. FOOTER & SOCIAL MEDIA (FIXED COMPACT SIZING)
    ================================================================= */
 footer {
-  background-color: #59C749;
+  background-color: #FFBE0B;
   color: var(--primary-bridal);
   padding: 40px 20px 20px;
   margin-top: 60px;
