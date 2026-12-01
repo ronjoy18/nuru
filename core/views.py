@@ -137,11 +137,11 @@ def dashboard_dispatcher(request):
     if not request.user.is_authenticated:
         return redirect('auth-page')
     if request.user.role == User.Role.OWNER:
-        return render(request, 'owner.html')
+        return render(request, 'owner_dashboard.html')
     if request.user.role == User.Role.EMPLOYEE:
-        return render(request, 'employee.html')
+        return render(request, 'employee_dashboard.html')
     if request.user.role == User.Role.STOREKEEPER:
-        return render(request, 'store.html')
+        return render(request, 'store_keeper_dashboard.html')
     return redirect('home-page')
 
 

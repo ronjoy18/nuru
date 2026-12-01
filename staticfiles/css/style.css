@@ -148,8 +148,8 @@ button[type="submit"]:hover,
   left: -300px;
   width: 280px;
   height: 100%;
-  background-color: var(--white);
-  border-right: 2px solid var(--crimson-red);
+  background-color: #F0EDE4;
+  border-right: 2px solid var(--main-bg-tone);
   box-shadow: 5px 0 20px rgba(0, 71, 65, 0.15);
   z-index: 1000;
   transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -219,7 +219,7 @@ button[type="submit"]:hover,
   font-weight: 600;
   font-size: 0.95rem;
   border-radius: var(--border-radius);
-  border: none;
+  border-bottom: 1px solid var(--bg-main);
   width: 100%;
   text-align: left;
   cursor: pointer;
@@ -228,7 +228,7 @@ button[type="submit"]:hover,
 
 .sidebar-links li a:hover,
 .sidebar-links li button:hover {
-  background-color: var(--main-bg-tone);
+  background-color: var(--crimson-red);
   color: var(--primary-bridal);
   transform: translateX(4px);
 }
