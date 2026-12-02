@@ -128,27 +128,27 @@ def api_register_view(request):
     return JsonResponse({"success": False}, status=405)
 
 
-def api_verify_registration_otp_view(request):
-    if request.method == "POST":
-        data = json.loads(request.body)
-        email = data.get("email")
-        entered_otp = data.get("otp")
+#def api_verify_registration_otp_view(request):
+ #   if request.method == "POST":
+  #      data = json.loads(request.body)
+   #     email = data.get("email")
+    #    entered_otp = data.get("otp")
 
-        stored_otp = request.session.get('reg_otp')
-        stored_email = request.session.get('reg_email')
+     #   stored_otp = request.session.get('reg_otp')
+      #  stored_email = request.session.get('reg_email')
 
-        if stored_otp and stored_otp == entered_otp and stored_email == email:
-            try:
-                user = User.objects.get(email=email)
-                user.is_active = True
-                user.save()
-                del request.session['reg_otp']
-                del request.session['reg_email']
-                return JsonResponse({"success": True, "message": "Account verified and activated successfully!"})
-            except User.DoesNotExist:
-                return JsonResponse({"success": False, "message": "User not found."}, status=404)
-        return JsonResponse({"success": False, "message": "Invalid or expired OTP."}, status=400)
-    return JsonResponse({"success": False}, status=405)
+       # if stored_otp and stored_otp == entered_otp and stored_email == email:
+        #    try:
+         #       user = User.objects.get(email=email)
+          #      user.is_active = True
+           #     user.save()
+            #    del request.session['reg_otp']
+             #   del request.session['reg_email']
+              #  return JsonResponse({"success": True, "message": "Account verified and activated successfully!"})
+#            except User.DoesNotExist:
+ #               return JsonResponse({"success": False, "message": "User not found."}, status=404)
+  #      return JsonResponse({"success": False, "message": "Invalid or expired OTP."}, status=400)
+   # return JsonResponse({"success": False}, status=405)
 
 
 def api_send_otp_view(request):
