@@ -23,7 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "full_name", "phone", "id_number", "date_birth", "role", "created_at"]
+        fields = ["id", "username", "first_name", "last_name", "full_name", "phone", """id_number""" "date_birth", "role", "created_at"]
         read_only_fields = ["id", "created_at"]
 
 
@@ -43,7 +43,7 @@ class StaffRegistrationMixin(serializers.Serializer):
     first_name = serializers.CharField(write_only=True, required=False, allow_blank=True)
     last_name = serializers.CharField(write_only=True, required=False, allow_blank=True)
     phone = serializers.CharField(write_only=True, required=False, allow_blank=True, allow_null=True)
-    id_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    #id_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     def validate_username(self, value):
         if User.objects.filter(username=value).exists():
@@ -66,7 +66,7 @@ class StoreKeeperProfileSerializer(StaffRegistrationMixin, serializers.ModelSeri
         model = StoreKeeperProfile
         fields = [
             "id", "user", "business", "business_name", "hired_by", "is_active", "created_at",
-            "username", "password", "first_name", "last_name", "phone", "id_number",
+            "username", "password", "first_name", "last_name", "phone", #"id_number",
         ]
         read_only_fields = ["id", "user", "hired_by", "created_at"]
 
@@ -78,7 +78,7 @@ class StoreKeeperProfileSerializer(StaffRegistrationMixin, serializers.ModelSeri
             first_name=validated_data.pop("first_name", ""),
             last_name=validated_data.pop("last_name", ""),
             phone=validated_data.pop("phone", None) or None,
-            id_number=validated_data.pop("id_number", "") or "",
+            #id_number=validated_data.pop("id_number", "") or "",
             role=User.Role.STOREKEEPER,
         )
         return StoreKeeperProfile.objects.create(
@@ -96,7 +96,7 @@ class EmployeeProfileSerializer(StaffRegistrationMixin, serializers.ModelSeriali
         model = EmployeeProfile
         fields = [
             "id", "user", "business", "business_name", "hired_by", "is_active", "created_at",
-            "username", "password", "first_name", "last_name", "phone", "id_number",
+            "username", "password", "first_name", "last_name", "phone", #"id_number",
         ]
         read_only_fields = ["id", "user", "hired_by", "created_at"]
 
@@ -108,7 +108,7 @@ class EmployeeProfileSerializer(StaffRegistrationMixin, serializers.ModelSeriali
             first_name=validated_data.pop("first_name", ""),
             last_name=validated_data.pop("last_name", ""),
             phone=validated_data.pop("phone", None) or None,
-            id_number=validated_data.pop("id_number", "") or "",
+            #id_number=validated_data.pop("id_number", "") or "",
             role=User.Role.EMPLOYEE,
         )
         return EmployeeProfile.objects.create(

@@ -90,7 +90,7 @@ def api_register_view(request):
             phone = data.get("phone")
             first_name = data.get("first_name", "")
             last_name = data.get("last_name", "")
-            id_number = data.get("id_number", "")
+            #id_number = data.get("id_number", "")
             date_birth = data.get("date_birth", None)
             business_name = data.get("business_name", "")
             password = data.get("password")
@@ -109,7 +109,7 @@ def api_register_view(request):
                     phone=phone,
                     first_name=first_name,
                     last_name=last_name,
-                    id_number=id_number,
+                    #id_number=id_number,
                     date_birth=date_birth or None,
                     password=password,
                     is_active=False,

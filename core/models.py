@@ -17,7 +17,7 @@ class User(AbstractUser):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     phone = PhoneNumberField(unique=True, help_text="Enter phone number", blank=True, null=True)
-    id_number = models.CharField(max_length=50, unique=True, blank=True, null=True, help_text="Official ID / Passport Number")
+    #id_number = models.CharField(max_length=50, unique=True, blank=True, null=True, help_text="Official ID / Passport Number")
     date_birth = models.DateField(blank=True, null=True, help_text="Date of Birth")
     role = models.CharField(max_length=32, choices=Role.choices, default=Role.OWNER)
     created_at = models.DateTimeField(auto_now_add=True)
